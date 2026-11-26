@@ -23,5 +23,4 @@ German layout and Precision VM modules; `asus-fa608up` uses AMD/RTX 5070,
 its own encrypted LVM disks, Italian layout and ASUS controls. Applications in
 `configuration.nix` and `home/home.nix` are shared. ROG Control Center/asusctl,
 Armoury/Aura shortcuts and the ROG background service are ASUS-only. The ASUS
-Defender enablement and NAS mount remain host-specific; Cryptomator and CIFS
-tools are shared. NAS credentials are referenced locally, never committed.
+Defender enablement remains host-specific; Cryptomator and CIFS tools are shared.
