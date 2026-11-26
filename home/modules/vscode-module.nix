@@ -7,7 +7,7 @@
   config = lib.mkIf config.vscode-module.enable {
     programs.vscode = {
       enable = true;
-      package = pkgs.vscodium;
+      package = pkgs.vscode;
       mutableExtensionsDir = true;
       extensions = with pkgs; [
         # arrterian.nix-env-selector

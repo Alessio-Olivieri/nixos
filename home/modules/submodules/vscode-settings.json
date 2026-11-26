@@ -1,7 +1,8 @@
 {
-    "workbench.preferredDarkColorTheme": "Catppuccin Frappé",
-    "workbench.preferredLightColorTheme": "Light Modern",
+    "workbench.preferredDarkColorTheme": "Dark+",
+    "workbench.preferredLightColorTheme": "Visual Studio Light - C++",
     "window.autoDetectColorScheme": true,
+    "distroboxRemoteServer.download.urlTemplate": "https://update.code.visualstudio.com/commit:${commit}/server-${os}-${arch}/${quality}",
     "clangd.path": "/home/lexyo/.config/VSCodium/User/globalStorage/kylinideteam.kylin-clangd/install/21.1.0/clangd_21.1.0/bin/clangd",
     "sshfs.configs": [
         {
@@ -21,5 +22,16 @@
     "security.workspace.trust.enabled": false,
     "security.workspace.trust.emptyWindow": false,
     "editor.fontFamily": "JetBrainsMono Nerd Font",
-    "git.autofetch": true
+    "git.autofetch": true,
+    "github.copilot.enable": {
+        "*": false,
+        "plaintext": false,
+        "markdown": false,
+        "scminput": false
+    },
+    "chat.agent.maxRequests": 1000,
+    "chat.agent.sandbox.network.allowLocalNetwork": true,
+    "chat.viewSessions.orientation": "stacked",
+    "telemetry.feedback.enabled": false,
+    "telemetry.telemetryLevel": "error"
 }

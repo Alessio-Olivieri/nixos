@@ -233,7 +233,6 @@ in
     cryptomator
     pkgsUnstable.opencode
     pkgsUnstable.pi-coding-agent
-    pkgsUnstable.vscode
     ];
 
 
