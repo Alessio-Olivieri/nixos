@@ -1,5 +1,8 @@
-{ pkgs, lib, config, ... }:
+{ pkgs, pkgsUnstable, lib, config, ... }:
 let
+  # ClipQR 8 supports GNOME 50; the stable input still packages version 7.
+  clipqr = pkgsUnstable.gnomeExtensions.clipqr;
+
   # --- Theme Definitions ---
   catppuccin-mocha = pkgs.catppuccin-gtk.override {
     accents = [ "lavender" ];
@@ -177,6 +180,8 @@ in
       gnomeExtensions.gsconnect
       gnomeExtensions.blur-my-shell
       gnomeExtensions.caffeine
+      clipqr
+      gnomeExtensions.clipboard-indicator
     ] ++ lib.optional config.gnome-manager.batteryHealthCharging batteryHealthChargingPatched;
 
     xdg.dataFile."gnome-shell/extensions/${batteryHealthChargingPatched.extensionUuid}" = lib.mkIf config.gnome-manager.batteryHealthCharging {
@@ -208,6 +213,8 @@ in
               pkgs.gnomeExtensions.gsconnect.extensionUuid
               pkgs.gnomeExtensions.blur-my-shell.extensionUuid
               pkgs.gnomeExtensions.caffeine.extensionUuid
+              clipqr.extensionUuid
+              pkgs.gnomeExtensions.clipboard-indicator.extensionUuid
           ] ++ lib.optional config.gnome-manager.batteryHealthCharging batteryHealthChargingPatched.extensionUuid;
         };
 
