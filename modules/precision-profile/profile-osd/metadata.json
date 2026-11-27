@@ -1,0 +1,7 @@
+{
+  "uuid": "precision-profile-osd@alessio.local",
+  "name": "Dell Precision Profile Popup",
+  "description": "Show the native GNOME popup when the Dell firmware fan and power profile changes.",
+  "shell-version": ["50"],
+  "version": 1
+}

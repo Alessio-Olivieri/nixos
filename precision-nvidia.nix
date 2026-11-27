@@ -205,6 +205,7 @@ in
 
   imports =[
     ./modules/precision-desktop-gpu.nix
+    ./modules/precision-profile/module.nix
     "${inputs.nixos-hardware}/common/cpu/intel"
     "${inputs.nixos-hardware}/common/gpu/intel/tiger-lake"
     
