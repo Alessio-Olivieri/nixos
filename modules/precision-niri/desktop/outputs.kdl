@@ -1,0 +1,5 @@
+// No repository-specific display override existed at integration time. The
+// active Precision exposes its internal panel as eDP-1 and Niri's automatic
+// preferred-mode configuration is retained. This required store-backed include
+// is the declarative hook for reviewed layout/scale rules; external outputs must
+// remain auto-detected so disconnected monitors are not silently disabled.

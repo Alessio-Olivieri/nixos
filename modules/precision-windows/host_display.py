@@ -2,6 +2,7 @@
 """Temporary HDMI layout handoff; safe configuration planning is independently testable."""
 import json
 from pathlib import Path
+import runpy
 import subprocess
 import sys
 
@@ -85,12 +86,23 @@ def bridge(action, value=None):
 
 def main():
     action = sys.argv[1]
+    niri_path = Path('@niri_host@')
+    niri = runpy.run_path(str(niri_path)) if niri_path.is_file() else {'active': lambda: False}
     if action == 'snapshot':
+        if niri['active']():
+            print(json.dumps(niri['snapshot']()))
+            return
         snapshot = bridge('snapshot')
         snapshot['nvidiaHdmi'] = sorted(nvidia_hdmi())
         print(json.dumps(snapshot))
-    elif action == 'detach':
-        snapshot = json.load(sys.stdin)
+        return
+    snapshot = json.load(sys.stdin)
+    if snapshot.get('backend') == 'niri':
+        if action in {'detach', 'restore'}:
+            niri[action](snapshot)
+            return
+        raise RuntimeError('Expected snapshot, detach or restore')
+    if action == 'detach':
         connected = {spec[0] for item in snapshot['logical'] for spec in item[5]}
         excluded = set(snapshot['nvidiaHdmi']) & connected
         if not excluded:
@@ -101,7 +113,7 @@ def main():
         bridge('apply', configuration(snapshot, excluded))
         print(json.dumps({'changed': True}))
     elif action == 'restore':
-        original = json.load(sys.stdin)
+        original = snapshot
         current = bridge('snapshot')
         if any(not original.get(key) or original.get(key) != current.get(key)
                for key in ('displayOwner', 'displayBusId', 'shellPid')):
@@ -110,7 +122,6 @@ def main():
             print(json.dumps({'restored': True, 'changed': False, 'topologyChanged': True,
                               'reason': 'NVIDIA HDMI unplugged; retained valid current Linux layout'}))
             return
-        # Never apply an old identity/mode to a different newly plugged monitor.
         available = {tuple(spec): {mode[0] for mode in modes}
                      for spec, modes, _ in current['monitors']}
         wanted = configuration(original)

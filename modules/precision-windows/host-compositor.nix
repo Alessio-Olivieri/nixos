@@ -6,6 +6,11 @@
     default = true;
     description = "Permit Gaming only with the configured lifecycle-repaired compositor actually mapped.";
   };
+  options.services.precision-windows.niriGamingEnabled = lib.mkOption {
+    type = lib.types.bool;
+    default = false;
+    description = "Opt in to the physically unqualified Niri GPU handoff; GNOME Gaming remains independently available.";
+  };
   options.services.precision-windows.useHostCompositorBaseline = lib.mkOption {
     type = lib.types.bool;
     default = true;
@@ -17,6 +22,15 @@
     nixpkgs.overlays = [
       (_final: previous: {
         mutter = import ../../maintenance/mutter-lifecycle-candidate.nix {
+          pkgs = previous;
+        };
+      } // lib.optionalAttrs config.services.precision-windows.niriGamingEnabled {
+        xwayland-satellite = import ../../maintenance/xwayland-satellite-candidate.nix {
+          pkgs = previous;
+        };
+        # One package owner keeps the Niri session and Windows identity guard
+        # on the same candidate binary. Qualification still fails on any owner.
+        niri = import ../../maintenance/niri-gpu-cleanup-candidate.nix {
           pkgs = previous;
         };
       })

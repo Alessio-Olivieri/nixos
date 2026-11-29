@@ -1,0 +1,78 @@
+--- a/src/server/tests.rs
++++ b/src/server/tests.rs
+@@ -2984,3 +2984,75 @@
+ /// See Pointer::handle_event for an explanation.
+ #[test]
+ fn popup_pointer_motion_workaround() {}
++
++// Precision regression checks for upstream79aaba68930a674540f7deac8a5dd6106cf15dd7.
++// These drive satellite's real global handler and in-process Wayland fixture;
++// they do not launch a desktop compositor, Xwayland, or any X11 application.
++#[test]
++fn precision_global_unforwarded_removal_keeps_window() {
++    let (mut f, compositor) = TestFixture::new_with_compositor();
++    let window = Window::new(1);
++    let (_surface, surface_id) = f.create_toplevel(&compositor, window);
++    let original_globals = f.satellite.globals_map.len();
++    let ignored = super::GlobalName(u32::MAX);
++
++    // Niri owns a DRM-lease global per GPU; satellite does not proxy it.
++    f.satellite.world.new_globals.push(super::Global {
++        name: ignored.0,
++        interface: "wp_drm_lease_device_v1".to_owned(),
++        version: 1,
++    });
++    f.run();
++    assert!(!f.satellite.globals_map.contains_key(&ignored));
++    f.satellite.world.removed_globals.push(ignored);
++    f.run();
++
++    assert_eq!(f.satellite.globals_map.len(), original_globals);
++    assert!(f.satellite.world.removed_globals.is_empty());
++    assert!(f.connection().window(window).mapped);
++    assert!(f.testwl.get_surface_data(surface_id).unwrap().buffer.is_some());
++}
++
++#[test]
++fn precision_global_hidden_removal_keeps_window() {
++    let (mut f, compositor) = TestFixture::new_with_compositor();
++    let window = Window::new(1);
++    let (_surface, surface_id) = f.create_toplevel(&compositor, window);
++    let original_globals = f.satellite.globals_map.len();
++    let hidden = super::GlobalName(u32::MAX);
++
++    // wayland-rs can announce removal even for a global hidden by can_view.
++    // Repeated unknown removals must also leave the known globals untouched.
++    assert!(!f.satellite.globals_map.contains_key(&hidden));
++    f.satellite.world.removed_globals.extend([hidden, hidden]);
++    f.run();
++
++    assert_eq!(f.satellite.globals_map.len(), original_globals);
++    assert!(f.satellite.world.removed_globals.is_empty());
++    assert!(f.connection().window(window).mapped);
++    assert!(f.testwl.get_surface_data(surface_id).unwrap().buffer.is_some());
++}
++
++#[test]
++fn precision_global_unknown_removal_does_not_skip_known_output() {
++    let (mut f, compositor) = TestFixture::new_with_compositor();
++    let (_retained_output_c, _retained_output_s) = f.new_output(0, 0);
++    let (_removed_output_c, removed_output_s) = f.new_output(1024, 0);
++    let window = Window::new(1);
++    let (_surface, surface_id) = f.create_toplevel(&compositor, window);
++    let original_globals = f.satellite.globals_map.len();
++
++    f.satellite.world.removed_globals.push(super::GlobalName(u32::MAX));
++    // The fixture checks that exactly one downstream GlobalRemove arrives.
++    // The retained output also keeps this test separate from the older
++    // no-output scaling bug, which is not the panic observed on this laptop.
++    f.remove_output(removed_output_s);
++
++    assert_eq!(f.satellite.globals_map.len(), original_globals - 1);
++    assert!(f.satellite.world.removed_globals.is_empty());
++    assert!(f.connection().window(window).mapped);
++    assert!(f.testwl.get_surface_data(surface_id).unwrap().buffer.is_some());
++    // A subsequent real output announcement is still forwarded normally.
++    let _ = f.new_output(2048, 0);
++    assert_eq!(f.satellite.globals_map.len(), original_globals);
++}

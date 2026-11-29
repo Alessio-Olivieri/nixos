@@ -1,6 +1,20 @@
 # Windows on the Precision 7560
 
-**Maintenance status, September12 evening:** The lifecycle-repaired Mutter is
+**Niri Gaming, 29 November 2026: 3/3 same-session round trips passed** with the
+generation 195 **egl-worker** specialization. The RTX drove moving 3D through
+Looking Glass and direct HDMI. All three clean Windows shutdowns returned the
+LG at 74.973 Hz and restored Linux RTX rendering without restarting Niri.
+On a new worker login run `precision-windows qualify-niri`, then
+`precision-windows gaming`. [Boot selection, 75 Hz and rollback](docs/niri/EGL-WORKER.md).
+The ordinary Linux boot is not the qualified compositor.
+
+**Historical Niri status, 28 November 2026:** The operator reports the ordinary Niri desktop,
+face unlock and live theme changes working. Precision now explicitly opts into
+Niri Gaming qualification. A passing build does not establish physical GPU
+release or return; run the bounded check below before the first Gaming cycle.
+Keep GNOME/PaperWM/GDM as the established fallback.
+
+**Historical GNOME validation, September12 evening:** The lifecycle-repaired Mutter is
 active. Two physical Gaming GPU-return cycles preserved the same GNOME session,
 restored both Linux displays and passed host CUDA; the user also reports their
 manual tests working. Automatic TI-Nspire forwarding is now the default in both
@@ -48,16 +62,78 @@ journalctl --user -u precision-windows
 
 The GPU indicator reports Intel when both NVIDIA functions are runtime-suspended, NVIDIA when awake, and sanitized application names when observable. VFIO reservation is distinct from an identified running VM. GPU ? indicates missing/stale data. Device handles indicate ownership, not GPU utilization. The collector does not poll NVML or nvidia-smi.
 
-Normal desktop programs are Intel-first: the desktop session restricts EGL and
-Vulkan discovery to Intel, so opening an Electron app such as Discord must not
-leave a speculative NVIDIA handle that blocks Gaming. Discord also has a
-declarative Intel-only launcher override for the current session. Use
-`nvidia-offload command …` only for a Linux game or other graphics program that
-you deliberately want on NVIDIA; it clears the Intel selection and chooses NVIDIA.
+Normal desktop programs are Intel-first. On the worker specialization, Niri
+selects Mesa EGL for itself rather than restricting EGL vendor discovery for
+the whole session. Discord's launcher explicitly selects Intel. Use
+`nvidia-offload command …` for an application you want on NVIDIA, and close it
+before Gaming.
 CUDA services such as Ollama remain explicit NVIDIA users and must still be idle
 before Gaming can detach the GPU.
 
 Looking Glass uses the pinned upstream development snapshot B7-826-236efcb1 with its matching signed Windows indirect display/input drivers and Linux kvmfr module. The internal-screen path is Windows NVIDIA rendering, shared memory, then Intel presentation. The user reported good responsiveness during hands-on testing; no numeric input-to-photon latency or game FPS was measured.
+
+## Start Gaming from a new Niri session
+
+Choose **generation 196 → `egl-worker`** for the automatic LG mode, or the
+tested **195 → `egl-worker`** as a fallback. Keep AC connected and the Intel
+laptop panel active. The verified topology includes the connected LG; do not
+unplug it for qualification. Check `niri msg outputs`: the LG should be
+1920×1080 at 74.973 Hz. On 195, select it after login with
+`niri msg output HDMI-A-1 mode 1920x1080@74.973`. With Windows stopped and
+other NVIDIA work idle, run as `lexyo` (not with sudo):
+
+```sh
+precision-windows qualify-niri
+```
+
+This command holds the existing installation lock and a sleep inhibitor, verifies
+the pinned Niri process/configuration and Linux drivers, then saves the output
+snapshot before asking Niri to release NVIDIA through the controlled include.
+It requires zero relevant NVIDIA device owners within a bounded wait, and
+attempts to restore the original layout in the same Niri process even on failure
+or a normal interrupt. It does not start Windows, access its disk/firmware/TPM
+state, unload modules or assign the GPU to VFIO. Linux drivers must remain bound
+throughout. The report is saved in
+`~/.local/state/precision-windows/niri-handoff-check.json`.
+
+Only a successful command with report `state: passed` and `restored: true`
+permits the next supervised test:
+
+```sh
+precision-windows gaming
+```
+
+The same command is available as **Windows — Gaming** in Win+D. Niri stays on
+Intel; Windows owns the NVIDIA graphics and audio PCI functions while running.
+Looking Glass presents Windows on the Intel laptop screen. A NVIDIA-connected
+external display belongs to Windows during Gaming and is unavailable to Linux.
+Use the existing Windows **Windows on laptop** / **Windows on HDMI** shortcuts
+for the preferred guest output.
+
+Verify NVIDIA rendering, Looking Glass frames/input/audio, the calculator and
+DualShock as applicable. Shut Windows down normally (or close the viewer to
+request shutdown), wait for actual guest exit, and check that the same Niri
+session and applications survive with Linux GPU ownership restored. The
+no-guest check is only compositor qualification; this complete cycle separately
+qualifies VFIO and guest recovery. Repeat the no-guest check and full cycle with
+the intended NVIDIA HDMI monitor connected. Dock/DisplayPort topologies remain
+separate unqualified cases; the existing unplug exception is HDMI-specific.
+
+On a failed check, stop before starting Gaming. Keep the report, status and
+`linux-displays-before-gaming.json`; do not erase failure state to retry. A
+restoration failure intentionally blocks another Gaming attempt. Collect:
+
+```sh
+precision-windows status
+cat ~/.local/state/precision-windows/niri-handoff-check.json
+journalctl --user -b -u niri.service -u precision-windows.service --no-pager -n 150
+```
+
+Record the actual topology, generation, results and unresolved failures in the
+existing `docs/niri/STATUS.md` and `VALIDATION.md`. Keep the opt-in only after
+successful physical validation; returning it to false requires a reviewed
+rebuild and fresh session. The guest assets and known GNOME Gaming path stay
+unchanged.
 
 ### Pointer and keyboard capture (Gaming / Looking Glass)
 
@@ -65,6 +141,8 @@ Click inside Windows, then **tap Right Ctrl** to capture the pointer and keyboar
 Tap Right Ctrl again to release them to Linux. Before capture, ordinary hover
 input and crossing the window border remain available. Use Left Ctrl for Windows
 Ctrl shortcuts: Right Ctrl is reserved for Looking Glass's capture/menu controls.
+In Niri, **Win+Escape** toggles keyboard shortcut inhibition if host shortcuts
+need to be restored.
 This is not a Windows shutdown command. The SPICE Light/recovery viewer is unchanged.
 Nix owns `~/.config/looking-glass/client.ini` and grants Looking Glass GNOME shortcut
 inhibition permission. Settings take effect when the next Looking Glass viewer starts.
@@ -109,7 +187,7 @@ untracked handoff, indicator ZIP and `precision-vfio.nix` are preserved; the lat
 is not the active VM integration module. Use `/etc/nixos` for normal rebuilds:
 
 ```sh
-sudo nixos-rebuild switch --flake /etc/nixos#precision
+sudo nixos-rebuild boot --flake path:/etc/nixos#precision --no-write-lock-file
 ```
 
 Boot-time IOMMU, kvmfr and the fresh desktop session require booting the configured generation. A switch from recovery generation 145 does not enable IOMMU in an already running kernel. Do not try repeated GPU resets to work around this. Generations 143, 144 and 145 are retained as recovery choices; they predate the completed runtime integration.

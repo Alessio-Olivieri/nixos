@@ -1,0 +1,207 @@
+diff --git a/src/backend/drm/compositor/frame_result.rs b/src/backend/drm/compositor/frame_result.rs
+index aba827e..af3048a 100644
+--- a/src/backend/drm/compositor/frame_result.rs
++++ b/src/backend/drm/compositor/frame_result.rs
+@@ -40,6 +40,8 @@ use super::{DrmScanoutBuffer, ScanoutBuffer};
+ pub struct RenderFrameResult<'a, B: Buffer, F: Framebuffer, E> {
+     /// If this frame contains any changes and should be submitted
+     pub is_empty: bool,
++    /// Non-KMS render target and corresponding local primary plane destination.
++    pub isolated_pair: Option<(Dmabuf, Dmabuf)>,
+     /// The render element states of this frame
+     pub states: RenderElementStates,
+     /// Element for the primary plane
+diff --git a/src/backend/drm/compositor/mod.rs b/src/backend/drm/compositor/mod.rs
+index 289ce5b..4ff932f 100644
+--- a/src/backend/drm/compositor/mod.rs
++++ b/src/backend/drm/compositor/mod.rs
+@@ -1072,6 +1072,7 @@ where
+     next_frame: Option<PreparedFrame<A, F>>,
+ 
+     swapchain: Swapchain<A>,
++    isolated_source: Option<GbmAllocator<super::DrmDeviceFd>>,
+ 
+     cursor_size: Size<i32, Physical>,
+     cursor_state: Option<CursorState<G>>,
+@@ -1254,6 +1255,7 @@ where
+                         queued_frame: None,
+                         next_frame: None,
+                         swapchain,
++                        isolated_source: None,
+                         framebuffer_exporter,
+                         cursor_size,
+                         cursor_state,
+@@ -1436,6 +1438,7 @@ where
+             queued_frame: None,
+             next_frame: None,
+             swapchain,
++            isolated_source: None,
+             framebuffer_exporter,
+             cursor_size,
+             cursor_state,
+@@ -1703,6 +1706,8 @@ where
+             ));
+         }
+ 
++        let frame_flags = if self.isolated_source.is_some() { FrameFlags::empty() } else { frame_flags };
++        let mut isolated_pair = None;
+         // Just reset any next state, this will put
+         // any already acquired slot back to the swapchain
+         std::mem::drop(self.next_frame.take());
+@@ -2183,6 +2188,25 @@ where
+ 
+                 // It is safe to call export multiple times as the Slot will cache the dmabuf for us
+                 let dmabuf = slot.export().map_err(FrameError::AsDmabufError)?;
++                let dmabuf = if let Some(allocator) = &mut self.isolated_source {
++                    // The pair is owned by the scanout slot: it has exactly the same
++                    // age, and cannot be selected again until the previous flip retires.
++                    struct Source(Dmabuf);
++                    if slot.userdata().get::<Source>().is_none() {
++                        let size = dmabuf.size();
++                        let bo = allocator.create_buffer(size.w as u32, size.h as u32,
++                            DrmFourcc::Argb8888, &[DrmModifier::Linear])
++                            .map_err(FrameError::IsolatedSource)?;
++                        let src = bo.export().map_err(|e| FrameError::IsolatedSource(std::io::Error::other(e)))?;
++                        if src.format().modifier != DrmModifier::Linear || src.size() != size {
++                            return Err(FrameError::NoSupportedRendererFormat.into());
++                        }
++                        slot.userdata().insert_if_missing_threadsafe(|| Source(src));
++                    }
++                    let src = slot.userdata().get::<Source>().unwrap().0.clone();
++                    isolated_pair = Some((src.clone(), dmabuf));
++                    src
++                } else { dmabuf };
+                 let age = slot.age().into();
+                 (dmabuf, age)
+             };
+@@ -2397,6 +2421,7 @@ where
+         };
+         let frame_reference: RenderFrameResult<'a, A::Buffer, F::Framebuffer, E> = RenderFrameResult {
+             is_empty: next_frame.is_empty(),
++            isolated_pair,
+             primary_element: primary_plane_element,
+             overlay_elements: overlay_plane_elements.into_values().collect(),
+             cursor_element: cursor_plane_element,
+@@ -2415,6 +2440,31 @@ where
+         Ok(frame_reference)
+     }
+ 
++    /// Select a distinct allocator for the composited image, never the scanout BO.
++    pub fn isolate_primary(&mut self, allocator: GbmAllocator<super::DrmDeviceFd>) -> FrameResult<(), A, F> {
++        if !self.supports_fencing || self.format() != DrmFourcc::Argb8888 {
++            return Err(FrameError::NoSupportedPlaneFormat);
++        }
++        self.isolated_source = Some(allocator);
++        Ok(())
++    }
++
++    /// Queue the exact prepared slot with the external GPU's completion fence,
++    /// not the Intel render fence. Pageflip retirement still releases the slot.
++    pub fn queue_isolated_frame(&mut self, dst: &Dmabuf, completion: OwnedFd, data: U) -> FrameResult<(), A, F> {
++        if self.isolated_source.is_none() || !self.supports_fencing {
++            return Err(FrameError::NoSupportedPlaneFormat);
++        }
++        let state = self.next_frame.as_mut()
++            .and_then(|next| next.frame.plane_state_mut(self.surface.plane()))
++            .filter(|state| !state.skip)
++            .and_then(|state| state.config.as_mut()).ok_or(FrameError::EmptyFrame)?;
++        let ScanoutBuffer::Swapchain(slot) = &state.buffer.buffer else { return Err(FrameError::NoFramebuffer); };
++        if &slot.export().map_err(FrameError::AsDmabufError)? != dst { return Err(FrameError::NoFramebuffer); }
++        state.sync = Some((SyncPoint::signaled(), Some(Arc::new(completion))));
++        self.queue_prepared(data)
++    }
++
+     /// Queues the current frame for scan-out.
+     ///
+     /// If `render_frame` has not been called prior to this function or returned no damage
+@@ -2433,6 +2483,11 @@ where
+     /// `user_data` can be used to attach some data to a specific buffer and later retrieved with [`DrmCompositor::frame_submitted`]
+     #[profiling::function]
+     pub fn queue_frame(&mut self, user_data: U) -> FrameResult<(), A, F> {
++        if self.isolated_source.is_some() { return Err(FrameError::NoFramebuffer); }
++        self.queue_prepared(user_data)
++    }
++
++    fn queue_prepared(&mut self, user_data: U) -> FrameResult<(), A, F> {
+         if !self.surface.is_active() {
+             return Err(FrameErrorType::<A, F>::DrmError(DrmError::DeviceInactive));
+         }
+@@ -2479,6 +2534,7 @@ where
+     /// *Note*: This function should not be followed up with [`DrmCompositor::frame_submitted`]
+     /// and will not generate a vblank event on the underlying device.
+     pub fn commit_frame(&mut self) -> FrameResult<(), A, F> {
++        if self.isolated_source.is_some() { return Err(FrameError::NoFramebuffer); }
+         if !self.surface.is_active() {
+             return Err(FrameErrorType::<A, F>::DrmError(DrmError::DeviceInactive));
+         }
+@@ -4331,6 +4387,9 @@ pub enum FrameError<
+     /// Error during buffer allocation
+     #[error("The underlying allocator encountered an error: {0}")]
+     Allocator(#[source] A),
++    /// Could not create the distinct composition target.
++    #[error("isolated render target: {0}")]
++    IsolatedSource(#[source] std::io::Error),
+     /// Error during exporting the buffer as dmabuf
+     #[error("Failed to export the allocated buffer as dmabuf: {0}")]
+     AsDmabufError(#[source] B),
+@@ -4397,6 +4456,7 @@ impl<
+             }
+             FrameError::DrmError(err) => err.into(),
+             FrameError::Allocator(err) => SwapBuffersError::ContextLost(Box::new(err)),
++            FrameError::IsolatedSource(err) => SwapBuffersError::ContextLost(Box::new(err)),
+             FrameError::AsDmabufError(err) => SwapBuffersError::ContextLost(Box::new(err)),
+             FrameError::FramebufferExport(err) => SwapBuffersError::ContextLost(Box::new(err)),
+         }
+diff --git a/src/backend/drm/exporter/gbm.rs b/src/backend/drm/exporter/gbm.rs
+index 65be795..e3c6776 100644
+--- a/src/backend/drm/exporter/gbm.rs
++++ b/src/backend/drm/exporter/gbm.rs
+@@ -36,6 +36,7 @@ pub struct GbmFramebufferExporter<A: AsFd + 'static> {
+     drm_node: Option<DrmNode>,
+     #[cfg_attr(not(feature = "wayland_frontend"), allow(unused))]
+     import_node: NodeFilter,
++    allocator_only: bool,
+ }
+ 
+ impl<A: AsFd + 'static> GbmFramebufferExporter<A> {
+@@ -52,8 +53,14 @@ impl<A: AsFd + 'static> GbmFramebufferExporter<A> {
+             gbm,
+             drm_node,
+             import_node,
++            allocator_only: false,
+         }
+     }
++
++    /// Accept only BOs allocated by GBM on this very KMS device.
++    pub fn local_allocator_only(gbm: gbm::Device<A>) -> Self {
++        Self { allocator_only: true, ..Self::new(gbm, NodeFilter::None) }
++    }
+ }
+ 
+ impl<A: AsFd + 'static> ExportFramebuffer<GbmBuffer> for GbmFramebufferExporter<A> {
+@@ -67,6 +74,14 @@ impl<A: AsFd + 'static> ExportFramebuffer<GbmBuffer> for GbmFramebufferExporter<
+         buffer: ExportBuffer<'_, GbmBuffer>,
+         use_opaque: bool,
+     ) -> Result<Option<Self::Framebuffer>, Self::Error> {
++        if self.allocator_only {
++            match &buffer {
++                ExportBuffer::Allocator(bo) if self.drm_node.is_some()
++                    && self.drm_node == bo.device_node()
++                    && self.drm_node == DrmNode::from_file(drm.as_fd()).ok() => (),
++                _ => return Ok(None),
++            }
++        }
+         let framebuffer = match buffer {
+             #[cfg(feature = "wayland_frontend")]
+             ExportBuffer::Wayland(wl_buffer) => {
+@@ -93,6 +108,10 @@ impl<A: AsFd + 'static> ExportFramebuffer<GbmBuffer> for GbmFramebufferExporter<
+     #[inline]
+     #[cfg(feature = "wayland_frontend")]
+     fn can_add_framebuffer(&self, buffer: &ExportBuffer<'_, GbmBuffer>) -> bool {
++        if self.allocator_only {
++            return matches!(buffer, ExportBuffer::Allocator(bo)
++                if self.drm_node.is_some() && self.drm_node == bo.device_node());
++        }
+         match buffer {
+             #[cfg(not(all(feature = "backend_egl", feature = "use_system_lib")))]
+             ExportBuffer::Wayland(buffer) => {

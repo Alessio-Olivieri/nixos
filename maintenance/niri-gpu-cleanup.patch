@@ -1,0 +1,157 @@
+diff --git a/src/backend/tty.rs b/src/backend/tty.rs
+--- a/src/backend/tty.rs
++++ b/src/backend/tty.rs
+@@ -6,7 +6,7 @@
+ use std::os::fd::{AsFd, OwnedFd};
+ use std::path::Path;
+ use std::rc::Rc;
+-use std::sync::{Arc, Mutex};
++use std::sync::{Arc, Mutex, Weak};
+ use std::time::Duration;
+ use std::{io, mem};
+ 
+@@ -27,11 +27,12 @@
+     DrmDevice, DrmDeviceFd, DrmEvent, DrmEventMetadata, DrmEventTime, DrmNode, NodeType, VrrSupport,
+ };
+ use smithay::backend::egl::context::ContextPriority;
++use smithay::backend::egl::display::EGLDisplayHandle;
+ use smithay::backend::egl::{EGLDevice, EGLDisplay};
+ use smithay::backend::libinput::{LibinputInputBackend, LibinputSessionInterface};
+ use smithay::backend::renderer::gles::GlesRenderer;
+ use smithay::backend::renderer::multigpu::gbm::GbmGlesBackend;
+-use smithay::backend::renderer::multigpu::{GpuManager, MultiFrame, MultiRenderer};
++use smithay::backend::renderer::multigpu::{ApiDevice, GpuManager, MultiFrame, MultiRenderer};
+ use smithay::backend::renderer::{DebugFlags, ImportDma, ImportEgl, RendererSuper};
+ use smithay::backend::session::libseat::LibSeatSession;
+ use smithay::backend::session::{Event as SessionEvent, Session};
+@@ -127,6 +128,37 @@
+     DrmDeviceFd,
+ >;
+ 
++// This probe never owns an EGL display. Keeping an Arc here would itself delay GPU release.
++struct GpuReleaseDisplayProbe {
++    node: DrmNode,
++    display_id: usize,
++    display: Weak<EGLDisplayHandle>,
++}
++
++impl GpuReleaseDisplayProbe {
++    fn capture(node: DrmNode, renderer: &GlesRenderer) -> Self {
++        let handle = renderer.egl_context().display().get_display_handle();
++        let display_id = handle.handle as usize;
++        let display = Arc::downgrade(&handle);
++        drop(handle);
++        Self {
++            node,
++            display_id,
++            display,
++        }
++    }
++
++    fn log(&self, phase: &str) {
++        info!(
++            render_node = %self.node,
++            display = format_args!("{:#x}", self.display_id),
++            strong_references = self.display.strong_count(),
++            phase,
++            "GPU release EGL display lifetime"
++        );
++    }
++}
++
+ pub struct OutputDevice {
+     token: RegistrationToken,
+     // Can be None for display-only devices such as DisplayLink.
+@@ -1150,6 +1182,7 @@
+ 
+         let mut device = self.devices.remove(&node).unwrap();
+         let device_fd = device.drm.device_fd().device_fd();
++        let mut release_probe = None;
+ 
+         if let Some(lease_state) = &mut device.drm_lease_state {
+             lease_state.disable_global::<State>();
+@@ -1203,9 +1236,50 @@
+             }
+ 
+             if was_last {
++                // Observe only devices already held by the manager; do not cause enumeration.
++                release_probe = self
++                    .gpu_manager
++                    .diagnostic_devices()
++                    .find(|device| *device.node() == render_node)
++                    .map(|device| GpuReleaseDisplayProbe::capture(render_node, device.renderer()));
++                if let Some(probe) = &release_probe {
++                    probe.log("before-cache-invalidation");
++                } else {
++                    info!(%render_node, "GPU release EGL display probe: renderer not enumerated");
++                }
++
++                // The manager owns cross-device copy buffers, and surviving renderers can
++                // cache imports from this device. Drop those caches while every renderer's
++                // context, including the departing one, is still alive. Client surfaces and
++                // surviving renderers remain intact; caches are rebuilt on the next draw.
++                info!(
++                    "invalidating GPU caches before removing {render_node}; primary render node is {}",
++                    self.primary_render_node
++                );
++                if let Err(err) = self.gpu_manager.invalidate_caches() {
++                    warn!("error invalidating GPU caches before removing {render_node}: {err}");
++                }
++                if let Some(probe) = &release_probe {
++                    probe.log("after-cache-invalidation");
++                }
++
+                 self.gpu_manager.as_mut().remove_node(&render_node);
+-                // Trigger re-enumeration in order to remove the device from gpu_manager.
+-                let _ = self.gpu_manager.devices();
++                if let Some(probe) = &release_probe {
++                    probe.log("after-backend-removal");
++                }
++                // Trigger re-enumeration only after draining the departing renderer's caches.
++                match self.gpu_manager.devices() {
++                    Ok(devices) => {
++                        let remaining = devices.map(|device| *device.node()).collect::<Vec<_>>();
++                        info!("render nodes remaining after removing {render_node}: {remaining:?}");
++                    }
++                    Err(err) => {
++                        error!("error re-enumerating render nodes after removing {render_node}: {err}");
++                    }
++                }
++                if let Some(probe) = &release_probe {
++                    probe.log("after-renderer-enumeration");
++                }
+             }
+         }
+ 
+@@ -1214,6 +1288,9 @@
+         self.refresh_ipc_outputs(niri);
+ 
+         drop(device);
++        if let Some(probe) = &release_probe {
++            probe.log("after-output-device-drop");
++        }
+ 
+         match TryInto::<OwnedFd>::try_into(device_fd) {
+             Ok(fd) => {
+@@ -1224,6 +1301,9 @@
+             Err(_) => {
+                 error!("unable to close DRM device cleanly: fd has unexpected references");
+             }
++        }
++        if let Some(probe) = &release_probe {
++            probe.log("after-session-close-attempt");
+         }
+     }
+ 
+diff --git a/src/utils/xwayland/satellite.rs b/src/utils/xwayland/satellite.rs
+--- a/src/utils/xwayland/satellite.rs
++++ b/src/utils/xwayland/satellite.rs
+@@ -242,7 +242,7 @@
+     process
+         .stdin(Stdio::null())
+         .stdout(Stdio::null())
+-        .stderr(Stdio::null());
++        .stderr(Stdio::inherit());
+ 
+     unsafe { process.pre_exec(crate::utils::signals::unblock_all) };
+ 

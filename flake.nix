@@ -120,6 +120,21 @@
       };
 
       nixosConfigurations = {
+        precision-egl-worker = self.nixosConfigurations.precision.extendModules {
+          modules = [
+            { specialisation.egl-worker.configuration = import ./maintenance/egl-worker-host.nix; }
+          ];
+        };
+        precision-egl595 = self.nixosConfigurations.precision.extendModules {
+          modules = [
+            { specialisation.egl595.configuration = import ./maintenance/egl-driver-trial.nix "595.99.02"; }
+          ];
+        };
+        precision-egl620 = self.nixosConfigurations.precision.extendModules {
+          modules = [
+            { specialisation.egl620.configuration = import ./maintenance/egl-driver-trial.nix "620.73.04"; }
+          ];
+        };
         asus-fa608up = nixpkgs.lib.nixosSystem {
           inherit specialArgs;
           modules = [
@@ -218,6 +233,7 @@
             ./precision-nvidia.nix
             ./precision-camera.nix
             ./precision-windows.nix
+            ./modules/precision-niri
 
             home-manager.nixosModules.home-manager
             {

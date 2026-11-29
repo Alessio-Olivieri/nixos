@@ -1,0 +1,250 @@
+--- a/niri_host.py
++++ b/niri_host.py
+@@ -4,6 +4,7 @@
+ from pathlib import Path
+ import runpy
+ import socket
++import stat
+ import struct
+ import subprocess
+ import tempfile
+@@ -16,6 +17,8 @@
+ RUNTIME_INCLUDE = Path("/home/lexyo/.config/niri-trial/windows-gpu.kdl")
+ INCLUDE_TEXT = 'include optional=true "~/.config/niri-trial/windows-gpu.kdl"'
+ BYPATH_RENDER_NODE = "/dev/dri/by-path/pci-0000:01:00.0-render"
++RTX_CARD_NODE = Path("/dev/dri/by-path/pci-0000:01:00.0-card")
++RTX_PCI = Path("/sys/bus/pci/devices/0000:01:00.0")
+ EMPTY = "// Managed by precision-windows; empty while Linux owns the NVIDIA GPU.\n"
+ IGNORED = EMPTY + f'debug {{\n    ignore-drm-device "{BYPATH_RENDER_NODE}"\n}}\n'
+ 
+@@ -59,24 +62,27 @@
+         raise RuntimeError("Cannot verify the active Niri session") from error
+ 
+ 
+-def outputs(identity):
+-    environment = os.environ.copy()
++def outputs(identity, timeout=8):
+     ipc = identity["niriSocket"]
+-    # Niri IPC uses NIRI_SOCKET, not WAYLAND_DISPLAY. Reject a stale socket or
+-    # another session instead of accepting its outputs as those of this PID.
++    # Niri 26.04 niri-ipc: one JSON request/reply per line. Read from the
++    # authenticated connection itself, not a second connection to the pathname.
+     with socket.socket(socket.AF_UNIX) as connection:
+-        connection.settimeout(8)
++        connection.settimeout(timeout)
+         connection.connect(ipc)
+         pid, uid, _ = struct.unpack("3i", connection.getsockopt(
+             socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize("3i")))
+         if pid != identity["niriPid"] or uid != 1001:
+             raise RuntimeError("Niri IPC belongs to a different process or user")
+-    environment["NIRI_SOCKET"] = ipc
+-    result = subprocess.run([NIRI, "msg", "-j", "outputs"], text=True, capture_output=True,
+-                            timeout=8, env=environment)
+-    if result.returncode:
+-        raise RuntimeError(result.stderr.strip() or "Cannot read Niri outputs")
+-    value = json.loads(result.stdout)
++        connection.sendall(b'"Outputs"\n')
++        with connection.makefile("rb") as stream:
++            line = stream.readline(1024 * 1024)
++        if not line.endswith(b"\n"):
++            raise RuntimeError("Incomplete or oversized Niri Outputs reply")
++        reply = json.loads(line)
++        if (not isinstance(reply, dict) or set(reply) != {"Ok"}
++                or not isinstance(reply["Ok"], dict) or set(reply["Ok"]) != {"Outputs"}):
++            raise RuntimeError("Niri did not acknowledge the Outputs request")
++        value = reply["Ok"]["Outputs"]
+     internal = {path.name.split("-", 1)[1] for path in
+                 Path("/sys/bus/pci/devices/0000:00:02.0").glob("drm/card*/card*-eDP-*")}
+     if not isinstance(value, dict) or not any(
+@@ -87,11 +93,51 @@
+     return value
+ 
+ 
+-def nvidia_outputs(sys=Path("/sys/bus/pci/devices/0000:01:00.0")):
+-    return sorted({path.name.split("-", 1)[1]
+-                   for path in sys.glob("drm/card*/card*-HDMI-A-*")
+-                   if (path / "status").is_file()
+-                   and (path / "status").read_text().strip() == "connected"})
++def rtx_card():
++    cards = [p for p in (RTX_PCI / "drm").iterdir()
++             if p.name.startswith("card") and p.name[4:].isdigit()]
++    if len(cards) != 1:
++        raise RuntimeError("Cannot identify the RTX primary DRM card at 0000:01:00.0")
++    return cards[0]
++
++
++def nvidia_outputs():
++    card = rtx_card()
++    prefix = card.name + "-"
++    connected = []
++    for path in card.iterdir():
++        if path.name.startswith(prefix):
++            status = (path / "status").read_text().strip()
++            if status == "connected":
++                connected.append(path.name[len(prefix):])
++            elif status != "disconnected":
++                raise RuntimeError(f"Unknown RTX connector status: {path.name}: {status}")
++    return sorted(connected)
++
++
++def seat_fds(pid, card, proc=Path("/proc")):
++    """Observe (never open/duplicate) this process's read-write primary-node fds."""
++    node = RTX_CARD_NODE.stat()
++    if (not stat.S_ISCHR(node.st_mode)
++            or (card / "dev").read_text().strip() != f"{os.major(node.st_rdev)}:{os.minor(node.st_rdev)}"):
++        raise RuntimeError("PCI sysfs and the RTX primary DRM node disagree")
++    entry = proc / str(pid)
++    held = set()
++    for fd in (entry / "fd").iterdir():
++        try:
++            target = fd.stat()
++            if (not stat.S_ISCHR(target.st_mode) or target.st_rdev != node.st_rdev
++                    or (target.st_dev, target.st_ino) != (node.st_dev, node.st_ino)):
++                continue
++            info = (entry / "fdinfo" / fd.name).read_text().splitlines()
++        except FileNotFoundError:
++            if fd.is_symlink():  # not just an fd closed while walking the table
++                raise
++            continue
++        flags, = [int(line.split(":", 1)[1], 8) for line in info if line.startswith("flags:")]
++        if not (flags & os.O_PATH) and (flags & os.O_ACCMODE) == os.O_RDWR:
++            held.add((node.st_dev, node.st_ino, node.st_rdev, fd.name))
++    return held
+ 
+ 
+ def read_runtime():
+@@ -162,7 +208,9 @@
+         "displayOwner": "niri.service",
+         "displayBusId": ":".join((identity["bootId"], identity["startTime"], identity["niriInvocation"])),
+         "outputs": current_outputs,
+-        "nvidiaOutputs": nvidia_outputs(),
++        # Only the pre-release topology is saved. An unavailable RTX must not
++        # prevent the compensating restore from removing the ignore directive.
++        "nvidiaOutputs": nvidia_outputs() if require_empty else [],
+         "runtimeOriginal": runtime,
+         "layoutDetached": False,
+     }
+@@ -171,7 +219,8 @@
+ 
+ def detach(original):
+     current = snapshot()
+-    if not same_session(original, current) or original.get("outputs") != current.get("outputs"):
++    if (not same_session(original, current) or original.get("outputs") != current.get("outputs")
++            or original.get("nvidiaOutputs") != current.get("nvidiaOutputs")):
+         raise RuntimeError("Niri changed after the preflight snapshot; refusing NVIDIA handoff")
+     if not Path(BYPATH_RENDER_NODE).exists():
+         raise RuntimeError("The pinned NVIDIA render node is unavailable")
+@@ -180,46 +229,83 @@
+     print(json.dumps({"changed": True}))
+ 
+ 
+-def unplugged_nvidia_outputs(sys=Path("/sys/bus/pci/devices/0000:01:00.0")):
+-    try:
+-        return {
+-            path.name.split("-", 1)[1]
+-            for path in sys.glob("drm/card*/card*-HDMI-A-*")
+-            if (path / "status").read_text().strip() == "disconnected"
+-        }
+-    except OSError:
+-        return set()
++def outputs_match(original, current, card):
++    wanted = original["outputs"].copy()
++    for name in original["nvidiaOutputs"]:
++        connector = card / f"{card.name}-{name}"
++        status = (connector / "status").read_text().strip()
++        if status == "disconnected":
++            wanted.pop(name, None)
++        elif status == "connected":
++            output = wanted.get(name)
++            if output is not None and (output["current_mode"] is not None or output["logical"]):
++                if (output["current_mode"] is None or not output["logical"]
++                        or (connector / "enabled").read_text().strip() != "enabled"):
++                    return False
++        else:
++            return False
++    return current == wanted
+ 
+ 
+-def outputs_match(original, current):
+-    if {name: value for name, value in original["outputs"].items()
+-            if name not in original.get("nvidiaOutputs", [])} != {
+-            name: value for name, value in current.items()
+-            if name not in original.get("nvidiaOutputs", [])}:
+-        return False
+-    expected = original.get("nvidiaOutputs", [])
+-    missing = set(expected) - set(current)
+-    if missing:
+-        if not missing.issubset(unplugged_nvidia_outputs()):
+-            return False
+-    return all(current.get(name) == original["outputs"][name] for name in expected if name in current)
++def still_listed_active(original, detached):
++    for name in original["nvidiaOutputs"]:
++        old = original["outputs"].get(name) or {}
++        live = detached.get(name) or {}
++        if (old.get("current_mode") is not None and old.get("logical")
++                and (live.get("current_mode") is not None or live.get("logical"))):
++            return True
++    return False
+ 
+ 
+ def restore(original):
+     current = snapshot(require_empty=False)
+     if not same_session(original, current):
+         raise RuntimeError("Niri exited or was replaced during GPU handoff; the desktop session was not preserved")
++
++    def verified_session():
++        identity = process_identity(original["niriPid"])
++        if not same_session(original, identity):
++            raise RuntimeError("Niri changed during display restoration")
++        return identity
++
+     content = original.get("runtimeOriginal") or EMPTY
++    if content != EMPTY:
++        raise RuntimeError("Refusing to restore a snapshot that did not start with the RTX enabled")
+     validate_runtime(content, current)
++    # A level alone (even a valid card fd) may predate a failed detach. Require
++    # a release edge for this exact instance; never skip restoring the include
++    # merely because the edge couldn't be observed.
++    baseline_error = None
++    try:
++        if read_runtime() != IGNORED or seat_fds(current["niriPid"], rtx_card()):
++            baseline_error = "no ignored/no-seat-fd baseline"
++        elif still_listed_active(original, current["outputs"]):
++            baseline_error = "saved active RTX output never disappeared or disabled under ignore"
++    except (OSError, ValueError, RuntimeError) as error:
++        baseline_error = str(error)
++    verified_session()
++    if read_runtime() != current["runtimeOriginal"]:
++        raise RuntimeError("The Niri GPU include changed during restore")
+     write_runtime(content)
++    if baseline_error is not None:
++        raise RuntimeError("Cannot prove RTX re-open: " + baseline_error)
+     deadline = time.monotonic() + 15
++    previous_fds = set()
+     while time.monotonic() < deadline:
+-        identity = process_identity(current["niriPid"])
+-        if not same_session(original, current | identity):
+-            break
+-        live = outputs(identity=identity)
+-        if outputs_match(original, live):
+-            print(json.dumps({"restored": True, "changed": True}))
+-            return
+-        time.sleep(0.5)
+-    raise RuntimeError("Niri did not restore the original Linux output layout")
++        identity = verified_session()
++        card = rtx_card()
++        held = seat_fds(identity["niriPid"], card)
++        stable_fds = held & previous_fds
++        previous_fds = held
++        remaining = deadline - time.monotonic()
++        if stable_fds and remaining > 0:
++            live = outputs(identity, timeout=min(remaining, 8))
++            if outputs_match(original, live, card) and stable_fds & seat_fds(identity["niriPid"], rtx_card()):
++                verified_session()
++                if read_runtime() != content:
++                    raise RuntimeError("The restored Niri GPU include changed before acknowledgement")
++                if time.monotonic() < deadline:
++                    print(json.dumps({"restored": True, "changed": True, "ack": "rtx-card-reopened"}))
++                    return
++        time.sleep(min(0.5, max(0, deadline - time.monotonic())))
++    raise RuntimeError("Niri did not acknowledge RTX primary-card re-open and the original active layout within 15s")

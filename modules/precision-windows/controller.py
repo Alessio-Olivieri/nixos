@@ -19,6 +19,10 @@ STATE = Path("/home/lexyo/.local/state/precision-windows")
 RUNTIME = Path("/run/user/1001/precision-windows")
 
 
+class HostDisplayRecoveryError(RuntimeError):
+    """A pre-VM handoff failed and its compensating display restore failed."""
+
+
 def notify(message, critical=False):
     print(message, flush=True)
     subprocess.run([CONFIG["notify"], "-u", "critical" if critical else "normal", "Windows", message], check=False)
@@ -58,7 +62,7 @@ def gpu(action):
 def host_display(action, snapshot=None):
     result = subprocess.run([CONFIG['host_display'], action], text=True,
                             input=json.dumps(snapshot) if snapshot is not None else None,
-                            capture_output=True, timeout=15)
+                            capture_output=True, timeout=45 if action == 'restore' else 30)
     if result.returncode:
         raise RuntimeError(result.stderr.strip() or 'Linux monitor handoff failed')
     return json.loads(result.stdout)
@@ -85,27 +89,34 @@ def detach_host_hdmi():
     if busy:
         raise RuntimeError('NVIDIA is in use: ' + '; '.join(
             f"{app['name']} (PID {','.join(map(str, app['pids']))})" for app in busy))
-    connected = {spec[0] for logical in snapshot['logical'] for spec in logical[5]}
     snapshot['layoutDetached'] = False
-    if not connected.intersection(snapshot['nvidiaHdmi']):
-        # Even without active HDMI, GPU return must preserve this exact session.
-        return snapshot
-    # Durable recovery snapshot before any temporary monitor change.
-    (STATE / 'linux-displays-before-gaming.json').write_text(json.dumps(snapshot))
+    if snapshot.get('backend') != 'niri':
+        connected = {spec[0] for logical in snapshot['logical'] for spec in logical[5]}
+        if not connected.intersection(snapshot['nvidiaHdmi']):
+            return snapshot
+    # Treat a partial/failed request as requiring restoration too. Persist this
+    # before the first mutation so a crashed controller leaves a useful record.
+    snapshot['layoutDetached'] = True
+    saved_snapshot = STATE / 'linux-displays-before-gaming.json'
+    saved_snapshot.write_text(json.dumps(snapshot))
     try:
         host_display('detach', snapshot)
-        snapshot['layoutDetached'] = True
         deadline = time.monotonic() + 15
         while (busy := json.loads(gpu('inspect'))['owners']):
             if time.monotonic() >= deadline:
                 raise RuntimeError('Gaming refused; NVIDIA is still held by ' + '; '.join(
                     f"{app['name']} (PID {','.join(map(str, app['pids']))})" for app in busy))
             time.sleep(0.5)
-    except Exception:
+    except Exception as handoff_error:
         try:
             host_display('restore', snapshot)
-        except Exception as error:
-            notify('Could not restore the previous Linux monitor layout: ' + str(error), True)
+            snapshot['layoutDetached'] = False
+            saved_snapshot.write_text(json.dumps(snapshot))
+        except Exception as restore_error:
+            raise HostDisplayRecoveryError(
+                'Linux display release failed: ' + str(handoff_error)
+                + '; restoring the previous display state also failed: '
+                + str(restore_error)) from handoff_error
         raise
     return snapshot
 
@@ -124,16 +135,23 @@ def request_guest_shutdown(qemu):
 
 
 def recover_host_display(snapshot):
+    if snapshot.get('backend') == 'niri':
+        if snapshot.get('layoutDetached'):
+            host_display('restore', snapshot)
+        return
     current = host_display('snapshot')
     if any(not snapshot.get(key) or snapshot[key] != current.get(key)
            for key in ('displayOwner', 'displayBusId', 'shellPid')):
-        raise RuntimeError('GNOME exited or was replaced during GPU handoff; the desktop session was not preserved')
+        raise RuntimeError('The compositor exited or was replaced during GPU handoff; the desktop session was not preserved')
     if snapshot.get('layoutDetached'):
         host_display('restore', snapshot)
 
 
 def finish_status(status, qemu, transferred, snapshot):
     """Record display recovery independently of a successful CUDA recovery."""
+    if status.get('state') == 'display-recovery-failed':
+        return ('Linux display recovery failed: ' + str(status.get('error', 'unknown failure'))
+                + '. Do not retry Gaming until this is resolved.', True)
     if qemu is not None:
         status['qemu_exit'] = qemu.returncode
     if snapshot is not None:
@@ -341,6 +359,15 @@ def process_identity(pid):
         return None
 
 
+def refuse_unrecovered_host():
+    if (STATE / 'status.json').exists():
+        previous = json.loads((STATE / 'status.json').read_text())
+        if previous.get('state') in {'gpu-recovery-failed', 'display-recovery-failed'}:
+            raise RuntimeError('Previous Linux GPU/display recovery failed: ' + str(previous.get('error', previous['state'])) + '\nInspect and repair recovery before another Windows launch; this record does not imply that Windows crashed.')
+        if previous.get('state') == 'qualifying-niri':
+            raise RuntimeError('Previous Niri qualification needs inspection before another Windows launch; preserve the display snapshot and qualification report while checking recovery.')
+
+
 def run(mode):
     if mode == "gaming":
         if not CONFIG.get('gaming_enabled', False):
@@ -349,10 +376,7 @@ def run(mode):
         if soft != resource.RLIM_INFINITY and soft < 18 * 1024**3:
             raise RuntimeError("Windows Gaming requires at least 18 GiB of locked-memory allowance. Rebuild the Precision configuration and start it through the Gaming launcher; NVIDIA has not been detached.")
         runpy.run_path('@lib@/compositor_guard.py')['verify'](CONFIG)
-        if (STATE / 'status.json').exists():
-            previous = json.loads((STATE / 'status.json').read_text())
-            if previous.get('state') in {'gpu-recovery-failed', 'display-recovery-failed'}:
-                raise RuntimeError('Previous Linux GPU/display recovery failed: ' + str(previous.get('error', previous['state'])) + '\nInspect and repair recovery before another Gaming launch; this record does not imply that Windows crashed.')
+    refuse_unrecovered_host()
     STATE.mkdir(parents=True, exist_ok=True, mode=0o700)
     RUNTIME.mkdir(parents=True, exist_ok=True, mode=0o700)
     lock = (STATE / "installation.lock").open("w")
@@ -360,6 +384,9 @@ def run(mode):
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except BlockingIOError:
         raise RuntimeError("This Windows installation is already running")
+    # A qualification can finish between the early check and locking. Light
+    # must also preserve an unresolved recovery record rather than overwrite it.
+    refuse_unrecovered_host()
     if external_vm_running():
         raise RuntimeError("The existing Windows installation is already open in another QEMU/Quickemu process")
     for name in ("disk.qcow2", "OVMF_VARS.fd", "tpm2-00.permall"):
@@ -478,6 +505,13 @@ def run(mode):
                     notify("Windows has not shut down after 3 minutes. It is still running and locked. Run 'precision-windows console' to reopen it and shut down inside Windows. NVIDIA stays with the guest until it exits.", True)
         status.update(state="stopped", qemu_exit=qemu.returncode)
         status.pop('error', None)
+    except HostDisplayRecoveryError as error:
+        # detach_host_hdmi() did not return, so host_snapshot is still None.
+        # Carry its failed compensating restore through the outer finally block.
+        status.update(state='display-recovery-failed', display_recovery='failed',
+                      error=str(error))
+        save()
+        raise
     finally:
         # A controller exception never detaches hardware from a live VM.
         if qemu is not None and qemu.poll() is None:
@@ -523,6 +557,7 @@ def run(mode):
         message, critical = finish_status(status, qemu, transferred, host_snapshot)
         save()
         (RUNTIME / "control.sock").unlink(missing_ok=True)
+        lock.close()
         notify(message, critical)
 
 
@@ -535,7 +570,7 @@ def command(action):
             path = STATE / "status.json"
             saved = json.loads(path.read_text()) if path.exists() else {"state": "not-started"}
             if action == "status":
-                if saved.get("state") not in {"stopped", "not-started", "gpu-recovery-failed", "display-recovery-failed", "guest-failed"}:
+                if saved.get("state") not in {"stopped", "not-started", "gpu-recovery-failed", "display-recovery-failed", "guest-failed", "qualifying-niri"}:
                     identity = saved.get("process_identity")
                     if not identity or process_identity(saved.get("pid")) != identity:
                         saved = {"state": "controller-unavailable", "last_state": saved}
@@ -552,7 +587,7 @@ def command(action):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["gaming", "light", "status", "shutdown", "view", "console", "usb", "run"])
+    parser.add_argument("action", choices=["gaming", "light", "status", "shutdown", "view", "console", "usb", "run", "qualify-niri"])
     parser.add_argument("mode", nargs="?", choices=["gaming", "light"])
     args = parser.parse_args()
     if args.action == 'gaming' and not CONFIG.get('gaming_enabled', False):
@@ -564,6 +599,12 @@ def main():
                                  "--property=SendSIGKILL=no", CONFIG["controller"], "run", args.action])
         if result.returncode:
             raise RuntimeError("Windows is already running or its service could not start. Use 'precision-windows view' to reopen it.")
+    elif args.action == "qualify-niri":
+        verify = runpy.run_path('@lib@/compositor_guard.py')['verify']
+        inhibit = runpy.run_path('@lib@/sleep_guard.py')['inhibit_sleep']
+        with inhibit():
+            report = runpy.run_path('@lib@/qualification.py')['qualify_niri'](globals(), verify)
+        print(json.dumps(report))
     elif args.action == "usb":
         choose_calculator()
     elif args.action == "run":

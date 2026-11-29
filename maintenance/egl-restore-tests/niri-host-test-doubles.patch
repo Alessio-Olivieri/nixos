@@ -1,0 +1,63 @@
+--- a/tests/test_niri_host.py
++++ b/tests/test_niri_host.py
+@@ -57,17 +57,19 @@
+ 
+     def test_restore_accepts_only_exact_internal_output_state(self):
+         matches = niri['outputs_match']
+-        self.assertTrue(matches(self.original, self.original['outputs']))
+-        self.assertFalse(matches(self.original, {'eDP-1': {'logical': {'x': 9}}}))
++        card = self.runtime.parent / 'card2'
++        self.assertTrue(matches(self.original, self.original['outputs'], card))
++        self.assertFalse(matches(self.original, {'eDP-1': {'logical': {'x': 9}}}, card))
+ 
+     def test_restore_does_not_require_unplugged_hdmi(self):
+         matches = niri['outputs_match']
+         original = dict(self.original, nvidiaOutputs=['HDMI-A-1'], outputs={
+             **self.original['outputs'], 'HDMI-A-1': {'logical': {'x': 1920}}})
+-        with patch.dict(matches.__globals__, {
+-            'unplugged_nvidia_outputs': lambda: {'HDMI-A-1'},
+-        }):
+-            self.assertTrue(matches(original, self.original['outputs']))
++        card = self.runtime.parent / 'card2'
++        connector = card / 'card2-HDMI-A-1'
++        connector.mkdir(parents=True)
++        (connector / 'status').write_text('disconnected\n')
++        self.assertTrue(matches(original, self.original['outputs'], card))
+ 
+     def test_missing_output_include_refuses_niri_identity(self):
+         entry = Path(self.temporary.name) / '42'
+@@ -97,6 +99,8 @@
+             'process_identity': Mock(return_value=self.original),
+             'outputs': Mock(return_value=self.original['outputs']),
+             'nvidia_outputs': Mock(return_value=[]), 'validate_runtime': Mock(),
++            'rtx_card': Mock(return_value=self.runtime.parent / 'card2'),
++            'seat_fds': lambda pid, card: set() if self.runtime.read_text() == niri['IGNORED'] else {8},
+         }
+         with patch.dict(snapshot.__globals__, replacements), patch('sys.stdout', new=io.StringIO()):
+             for _ in range(2):
+@@ -175,19 +179,20 @@
+         connection = MagicMock()
+         connection.__enter__.return_value = connection
+         connection.getsockopt.return_value = struct.pack('3i', peer_pid, 1001, 100)
+-        command = Mock(return_value=Mock(returncode=0, stdout=json.dumps(value)))
++        line = json.dumps({'Ok': {'Outputs': value}}).encode() + b'\n'
++        connection.makefile.return_value = io.BytesIO(line)
+         output = niri['outputs']
+         with patch('socket.socket', return_value=connection), \
+-             patch('subprocess.run', command), \
+              patch.object(Path, 'glob', return_value=[Path('/sys/card0-eDP-1')] if connectors else []):
+             result = output(self.original)
+-        return result, command
++        return result, connection
+ 
+     def test_output_request_uses_socket_bound_to_verified_process(self):
+         value = {'eDP-1': {'current_mode': 0, 'logical': {'x': 0}}}
+-        result, command = self.output_request(value)
++        result, connection = self.output_request(value)
+         self.assertEqual(result, value)
+-        self.assertEqual(command.call_args.kwargs['env']['NIRI_SOCKET'], self.original['niriSocket'])
++        connection.connect.assert_called_once_with(self.original['niriSocket'])
++        connection.sendall.assert_called_once_with(b'"Outputs"\n')
+ 
+     def test_output_request_refuses_another_compositors_socket(self):
+         with self.assertRaisesRegex(RuntimeError, 'different process'):

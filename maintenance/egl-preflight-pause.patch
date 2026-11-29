@@ -1,0 +1,208 @@
+--- a/controller.py
++++ b/controller.py
+@@ -1,6 +1,7 @@
+ #!/usr/bin/env python3
+ """One Windows installation, two manual modes, viewer-managed clean shutdown."""
+ import argparse
++from contextlib import contextmanager
+ import fcntl
+ import json
+ import os
+@@ -9,6 +10,7 @@
+ import runpy
+ import signal
+ import socket
++import struct
+ import subprocess
+ import sys
+ import time
+@@ -81,14 +83,104 @@
+             or app.get('kind') != 'application']
+ 
+ 
+-def detach_host_hdmi():
++def qualification_session(snapshot, verified_pid):
++    pid = snapshot.get('niriPid')
++    if (snapshot.get('backend') != 'niri' or type(pid) is not int or pid <= 1
++            or pid != verified_pid or pid != snapshot.get('shellPid')):
++        raise RuntimeError('Expected the same verified candidate Niri process')
++    identity = {'niriPid': pid}
++    for key in ('bootId', 'startTime', 'niriInvocation', 'niriConfig', 'niriSocket'):
++        value = snapshot.get(key)
++        if not isinstance(value, str) or not value:
++            raise RuntimeError(f'Missing candidate Niri session identity: {key}')
++        identity[key] = value
++    for key in ('required_niri', 'required_niri_config', 'host_display'):
++        value = CONFIG.get(key)
++        if not isinstance(value, str) or not value.startswith('/nix/store/'):
++            raise RuntimeError(f'Missing candidate package pin: {key}')
++        identity[key] = value
++    return identity
++
++
++@contextmanager
++def worker_pause(snapshot):
++    if snapshot.get('backend') != 'niri':
++        yield
++        return
++    session = qualification_session(snapshot, snapshot['shellPid'])
++    pid = session['niriPid']
++
++    def check_process():
++        if (process_identity(pid) != [session['bootId'], session['startTime']]
++                or os.readlink(f'/proc/{pid}/exe') != session['required_niri']):
++            raise RuntimeError('Candidate Niri changed during worker pause')
++
++    def check_lease(sock):
++        check_process()
++        try:
++            sock.recv(1, socket.MSG_PEEK)
++        except BlockingIOError:  # no more data, connection still open
++            return
++        raise RuntimeError('Niri worker pause lease closed or contained unexpected data')
++
++    check_process()
++    deadline = time.monotonic() + 8
++    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as sock:
++        sock.settimeout(8)
++        sock.connect(f'\0precision-egl-pause-1001-{pid}'.encode('ascii'))
++        peer_pid, uid, _ = struct.unpack('3i', sock.getsockopt(
++            socket.SOL_SOCKET, socket.SO_PEERCRED, struct.calcsize('3i')))
++        if (peer_pid, uid) != (pid, 1001):
++            raise RuntimeError('Worker pause peer is not the verified Niri process')
++        remaining = deadline - time.monotonic()
++        if remaining <= 0:
++            raise RuntimeError('Timed out connecting to the Niri worker pause endpoint')
++        sock.settimeout(remaining)
++        if sock.recv(1) != b'P' or time.monotonic() >= deadline:
++            raise RuntimeError('Niri did not acknowledge a drained worker pause')
++        sock.setblocking(False)
++        check_lease(sock)
++        yield
++        check_lease(sock)
++
++
++def require_qualification(snapshot, verified_pid):
++    session = qualification_session(snapshot, verified_pid)
++    try:
++        report = json.loads((STATE / 'niri-handoff-check.json').read_text())
++    except (OSError, ValueError) as error:
++        raise RuntimeError('Run precision-windows qualify-niri successfully before Gaming') from error
++    if (not isinstance(report, dict) or report.get('state') != 'passed'
++            or report.get('qualificationSession') != session or report.get('niriPid') != verified_pid
++            or report.get('restoreAck') != 'rtx-card-reopened' or report.get('ownersAfterRelease') != []
++            or any(report.get(k) is not True for k in ('displayRestored', 'restored', 'linuxDriversVerified'))
++            or any(report.get(k) is not False for k in ('guestStarted', 'gpuTransferred'))
++            or any(k in report for k in ('error', 'recoveryState', 'displayRestoreError', 'linuxDriversError'))):
++        raise RuntimeError('This candidate/session has no passing qualify-niri report; Gaming refused')
++
++
++def niri_gaming_preflight(verified_pid):
++    # Keep GNOME on its normal snapshot/detach path; only Niri needs a report.
++    pinned = CONFIG.get('required_niri')
++    if not pinned or os.readlink(f'/proc/{verified_pid}/exe') != pinned:
++        return None
+     snapshot = host_display('snapshot')
++    require_qualification(snapshot, verified_pid)
++    return snapshot
++
++
++def detach_host_hdmi(snapshot=None, *, expecting_gnome=False):
++    if snapshot is None:
++        snapshot = host_display('snapshot')
++        if expecting_gnome and snapshot.get('backend') == 'niri':
++            raise RuntimeError('Niri appeared after Gaming preflight; refusing an unqualified handoff')
+     logind_pid = int(subprocess.check_output(['/run/current-system/sw/bin/systemctl', 'show',
+                      '--property=MainPID', '--value', 'systemd-logind.service'], text=True).strip() or '0')
+-    busy = non_compositor_owners(json.loads(gpu('inspect'))['owners'], snapshot['shellPid'], logind_pid)
+-    if busy:
+-        raise RuntimeError('NVIDIA is in use: ' + '; '.join(
+-            f"{app['name']} (PID {','.join(map(str, app['pids']))})" for app in busy))
++    with worker_pause(snapshot):
++        busy = non_compositor_owners(json.loads(gpu('inspect'))['owners'], snapshot['shellPid'], logind_pid)
++        if busy:
++            raise RuntimeError('NVIDIA is in use: ' + '; '.join(
++                f"{app['name']} (PID {','.join(map(str, app['pids']))})" for app in busy))
+     snapshot['layoutDetached'] = False
+     if snapshot.get('backend') != 'niri':
+         connected = {spec[0] for logical in snapshot['logical'] for spec in logical[5]}
+@@ -375,7 +467,7 @@
+         soft, _ = resource.getrlimit(resource.RLIMIT_MEMLOCK)
+         if soft != resource.RLIM_INFINITY and soft < 18 * 1024**3:
+             raise RuntimeError("Windows Gaming requires at least 18 GiB of locked-memory allowance. Rebuild the Precision configuration and start it through the Gaming launcher; NVIDIA has not been detached.")
+-        runpy.run_path('@lib@/compositor_guard.py')['verify'](CONFIG)
++        verified_pid = runpy.run_path('@lib@/compositor_guard.py')['verify'](CONFIG)
+     refuse_unrecovered_host()
+     STATE.mkdir(parents=True, exist_ok=True, mode=0o700)
+     RUNTIME.mkdir(parents=True, exist_ok=True, mode=0o700)
+@@ -394,6 +486,13 @@
+             raise RuntimeError(f"Missing existing Windows asset: {name}")
+     if mode == "gaming" and not Path("/dev/kvmfr0").is_char_device():
+         raise RuntimeError("Looking Glass shared-memory device is unavailable; boot the configured generation")
++    if mode == 'gaming':
++        # Under the installation lock, before overwriting status or detaching.
++        try:
++            preflight = niri_gaming_preflight(verified_pid)
++        except BaseException:
++            lock.close()
++            raise
+     # Only stale sockets owned by this controller, after the installation lock.
+     for name in ("control.sock", "qmp.sock", "agent.sock", "spice.sock", "swtpm.sock"):
+         path = RUNTIME / name
+@@ -417,7 +516,7 @@
+     signal.signal(signal.SIGINT, request)
+     try:
+         if mode == "gaming":
+-            host_snapshot = detach_host_hdmi()
++            host_snapshot = detach_host_hdmi(preflight, expecting_gnome=preflight is None)
+             gpu("prepare")
+             transferred = True
+         tpm = subprocess.Popen([CONFIG["swtpm"], "socket", "--ctrl", f"type=unixio,path={RUNTIME}/swtpm.sock", "--terminate", "--tpmstate", f"dir={ASSETS}", "--tpm2"])
+--- a/qualification.py
++++ b/qualification.py
+@@ -76,7 +76,7 @@
+         snapshot = display("snapshot")
+         if snapshot.get("backend") != "niri" or snapshot.get("niriPid", snapshot.get("shellPid")) != expected_pid:
+             raise RuntimeError("Qualification requires the same verified Niri session")
+-        inspected = inspect_linux(config)
++        session = controller["qualification_session"](snapshot, expected_pid)
+         logind = subprocess.run(
+             [config["systemctl"], "show", "--property=MainPID", "--value", "systemd-logind.service"],
+             capture_output=True, text=True, timeout=8)
+@@ -86,15 +86,18 @@
+             logind_pid = 0
+         if logind.returncode or logind_pid <= 0:
+             raise RuntimeError("Cannot verify the systemd-logind process before display release")
+-        busy = controller["non_compositor_owners"](inspected["owners"], expected_pid, logind_pid)
+-        if busy:
+-            raise RuntimeError("NVIDIA has non-compositor owners; close them before qualification: " + json.dumps(busy))
++        with controller["worker_pause"](snapshot):
++            inspected = inspect_linux(config)
++            busy = controller["non_compositor_owners"](inspected["owners"], expected_pid, logind_pid)
++            if busy:
++                raise RuntimeError("NVIDIA has non-compositor owners; close them before qualification: " + json.dumps(busy))
+ 
+         # Nothing above this point overwrites earlier recovery/report evidence.
+         snapshot_path = state / "linux-displays-before-gaming.json"
+         report_path = state / "niri-handoff-check.json"
+         report = {"state": "running", "started": time.time(), "niriPid": expected_pid,
+-                  "snapshot": str(snapshot_path), "guestStarted": False, "gpuTransferred": False,
++                  "snapshot": str(snapshot_path), "qualificationSession": session,
++                  "guestStarted": False, "gpuTransferred": False,
+                   "displayRestored": False, "linuxDriversVerified": False, "restored": False}
+         pending = {"state": "qualifying-niri", "mode": "qualification", "pid": os.getpid(),
+                    "report": str(report_path), "snapshot": str(snapshot_path)}
+@@ -139,9 +142,12 @@
+                     signal.signal(number, signal.SIG_IGN)
+                 if restore_needed:
+                     try:
+-                        display("restore", snapshot)
++                        reply = display("restore", snapshot)
++                        if reply.get("restored") is not True or reply.get("ack") != "rtx-card-reopened":
++                            raise RuntimeError("Missing candidate RTX re-open acknowledgement")
+                         if verify(config) != expected_pid:
+                             raise RuntimeError("Niri changed during display restoration")
++                        report["restoreAck"] = reply["ack"]
+                         report["displayRestored"] = True
+                     except BaseException as error:
+                         recovery_state = "display-recovery-failed"

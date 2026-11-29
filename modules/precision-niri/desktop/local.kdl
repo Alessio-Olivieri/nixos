@@ -1,0 +1,4 @@
+// No personal Niri override file existed at integration time. Keep this
+// required store-backed include as the declarative hook for reviewed additions.
+// Resolve nested includes and executable dependencies into this module; never
+// capture secrets, mutable home paths or Downloads/store-path references here.

@@ -1,0 +1,357 @@
+diff --git a/src/backend/mod.rs b/src/backend/mod.rs
+index 49fbc6b..c81f633 100644
+--- a/src/backend/mod.rs
++++ b/src/backend/mod.rs
+@@ -12,6 +12,7 @@ use crate::niri::Niri;
+ use crate::utils::id::IdCounter;
+ 
+ pub mod tty;
++mod worker_bridge;
+ pub use tty::Tty;
+ 
+ pub mod winit;
+diff --git a/src/backend/tty.rs b/src/backend/tty.rs
+index 186abb5..c39d743 100644
+--- a/src/backend/tty.rs
++++ b/src/backend/tty.rs
+@@ -79,6 +79,7 @@ const SUPPORTED_COLOR_FORMATS: [Fourcc; 4] = [
+ ];
+ 
+ pub struct Tty {
++    workers_paused: bool,
+     config: Rc<RefCell<Config>>,
+     session: LibSeatSession,
+     udev_dispatcher: Dispatcher<'static, UdevBackend, State>,
+@@ -161,6 +162,7 @@ impl GpuReleaseDisplayProbe {
+ 
+ pub struct OutputDevice {
+     token: RegistrationToken,
++    isolated: bool,
+     // Can be None for display-only devices such as DisplayLink.
+     render_node: Option<DrmNode>,
+     drm_scanner: DrmScanner,
+@@ -403,6 +405,7 @@ struct TtyOutputState {
+ }
+ 
+ struct Surface {
++    worker: Option<OutputWorker>,
+     name: OutputName,
+     compositor: GbmDrmCompositor,
+     connector: connector::Handle,
+@@ -421,6 +424,12 @@ struct Surface {
+     sequence_delta_plot_name: tracy_client::PlotName,
+ }
+ 
++struct OutputWorker {
++    bridge: Option<super::worker_bridge::Bridge>,
++    sender: calloop::channel::Sender<anyhow::Result<OwnedFd>>,
++    pending: Option<(Dmabuf, OutputPresentationFeedback, Duration)>,
++}
++
+ pub struct SurfaceDmabufFeedback {
+     pub render: DmabufFeedback,
+     pub scanout: DmabufFeedback,
+@@ -516,6 +525,9 @@ impl Tty {
+                 Ok::<_, anyhow::Error>((primary_node, primary_render_node))
+             })?;
+ 
++        ensure!(primary_node == DrmNode::from_path("/dev/dri/by-path/pci-0000:00:02.0-card")?
++            && primary_render_node == DrmNode::from_path("/dev/dri/by-path/pci-0000:00:02.0-render")?,
++            "isolated output requires Intel as primary");
+         let mut node_path = String::new();
+         if let Some(path) = primary_render_node.dev_path() {
+             write!(node_path, "{path:?}").unwrap();
+@@ -524,7 +536,25 @@ impl Tty {
+         }
+         info!("using as the render node: {node_path}");
+ 
++        use super::worker_bridge::{pause_listener, Pause};
++        event_loop.insert_source(pause_listener()?, |event, _, state| {
++            let tty = state.backend.tty();
++            match event {
++                calloop::channel::Event::Msg(Pause::Begin(reply)) => {
++                    tty.workers_paused = true;
++                    let drains = tty.devices.values_mut().flat_map(|d| d.surfaces.values_mut())
++                        .filter_map(|s| s.worker.as_mut()?.bridge.take()).map(|b| b.drain()).collect();
++                    let _ = reply.send(drains);
++                }
++                calloop::channel::Event::Msg(Pause::End) | calloop::channel::Event::Closed => {
++                    tty.workers_paused = false;
++                    state.niri.queue_redraw_all();
++                }
++            }
++        }).map_err(|e| anyhow!("worker pause listener: {e}"))?;
++
+         Ok(Self {
++            workers_paused: false,
+             config,
+             session,
+             udev_dispatcher,
+@@ -792,6 +822,11 @@ impl Tty {
+         }
+ 
+         let _span = tracy_client::span!("Tty::device_added");
++        let isolated = node != self.primary_node;
++        if isolated {
++            ensure!(node == DrmNode::from_path("/dev/dri/by-path/pci-0000:01:00.0-card")?,
++                "unknown secondary GPU: refusing EGL and display-only fallback");
++        }
+ 
+         let open_flags = OFlags::RDWR | OFlags::CLOEXEC | OFlags::NOCTTY | OFlags::NONBLOCK;
+         let fd = {
+@@ -834,15 +869,12 @@ impl Tty {
+             Ok(render_node)
+         };
+ 
+-        let render_node = match try_initialize_gpu() {
+-            Ok(render_node) => {
+-                debug!("got render node: {render_node}");
+-                Some(render_node)
+-            }
+-            Err(err) => {
+-                debug!("failed to initialize renderer, falling back to primary gpu: {err:?}");
+-                None
+-            }
++        let render_node = if isolated {
++            None
++        } else {
++            let render = try_initialize_gpu()?;
++            ensure!(render == self.primary_render_node, "unexpected primary EGL renderer");
++            Some(render)
+         };
+ 
+         if render_node == Some(self.primary_render_node) && self.dmabuf_global.is_none() {
+@@ -895,6 +927,7 @@ impl Tty {
+ 
+             // Update the dmabuf feedbacks for all surfaces.
+             for (node, device) in self.devices.iter_mut() {
++                if device.isolated { continue; }
+                 for surface in device.surfaces.values_mut() {
+                     match surface_dmabuf_feedback(
+                         &surface.compositor,
+@@ -914,15 +947,8 @@ impl Tty {
+             }
+         }
+ 
+-        let allocator_gbm = if render_node.is_some() {
+-            gbm.clone()
+-        } else if let Some(primary_device) = self.devices.get(&self.primary_node) {
+-            primary_device.gbm.clone()
+-        } else {
+-            bail!("no allocator available for device");
+-        };
+         let gbm_flags = GbmBufferFlags::RENDERING | GbmBufferFlags::SCANOUT;
+-        let allocator = GbmAllocator::new(allocator_gbm, gbm_flags);
++        let allocator = GbmAllocator::new(gbm.clone(), gbm_flags);
+ 
+         let token = niri
+             .event_loop
+@@ -938,12 +964,13 @@ impl Tty {
+             })
+             .unwrap();
+ 
+-        let drm_lease_state = DrmLeaseState::new::<State>(&niri.display_handle, &node)
++        let drm_lease_state = (!isolated).then(|| DrmLeaseState::new::<State>(&niri.display_handle, &node)
+             .map_err(|err| warn!("error initializing DRM leasing for {node}: {err:?}"))
+-            .ok();
++            .ok()).flatten();
+ 
+         let device = OutputDevice {
+             token,
++            isolated,
+             render_node,
+             drm,
+             gbm,
+@@ -1317,6 +1344,7 @@ impl Tty {
+         let connector_name = format_connector_name(&connector);
+         debug!("connecting connector: {connector_name}");
+ 
++        let primary_gbm = self.devices.get(&self.primary_node).context("missing Intel allocator")?.gbm.clone();
+         let device = self.devices.get_mut(&node).context("missing device")?;
+ 
+         let disable_monitor_names = self.config.borrow().debug.disable_monitor_names;
+@@ -1514,23 +1542,38 @@ impl Tty {
+             })
+             .collect::<FormatSet>();
+ 
++        // Only permit the AR24 block-linear layout supported by both the
++        // real output plane (checked by DrmCompositor::new) and the worker.
++        let isolated = device.isolated;
++        let (exporter, formats, render_formats) = if isolated {
++            let format = smithay::backend::allocator::Format {
++                code: Fourcc::Argb8888,
++                modifier: Modifier::from(0x0300_0000_0060_6014_u64),
++            };
++            (GbmFramebufferExporter::local_allocator_only(device.gbm.clone()),
++                &[Fourcc::Argb8888][..], [format].into_iter().collect::<FormatSet>())
++        } else {
++            (GbmFramebufferExporter::new(device.gbm.clone(), device.render_node.into()),
++                &SUPPORTED_COLOR_FORMATS[..], render_formats)
++        };
+         // Create the compositor.
+         let res = DrmCompositor::new(
+             OutputModeSource::Auto(output.downgrade()),
+             surface,
+             None,
+             device.allocator.clone(),
+-            GbmFramebufferExporter::new(device.gbm.clone(), device.render_node.into()),
+-            SUPPORTED_COLOR_FORMATS,
++            exporter,
++            formats.iter().copied(),
+             // This is only used to pick a good internal format, so it can use the surface's render
+             // formats, even though we only ever render on the primary GPU.
+             render_formats.clone(),
+             device.drm.cursor_size(),
+-            Some(device.gbm.clone()),
++            (!isolated).then(|| device.gbm.clone()),
+         );
+ 
+         let mut compositor = match res {
+             Ok(x) => x,
++            Err(err) if isolated => return Err(anyhow!("no compatible local RTX KMS swapchain: {err}")),
+             Err(err) => {
+                 warn!("error creating DRM compositor, will try with invalid modifier: {err:?}");
+ 
+@@ -1560,12 +1603,41 @@ impl Tty {
+             }
+         };
+ 
++        let worker = if isolated {
++            compositor.isolate_primary(GbmAllocator::new(primary_gbm, GbmBufferFlags::RENDERING))?;
++            let (sender, receiver) = calloop::channel::channel::<anyhow::Result<OwnedFd>>();
++            let out = output.clone();
++            niri.event_loop.insert_source(receiver, move |event, _, state| {
++                let calloop::channel::Event::Msg(result) = event else { return };
++                // This channel belongs to exactly one Output, never a later hotplug.
++                if !state.niri.output_state.contains_key(&out) { return; }
++                let tty = state.backend.tty();
++                let Some(surface) = tty.devices.get_mut(&node).and_then(|d| d.surfaces.get_mut(&crtc)) else { return };
++                let queued = result.and_then(|fence| {
++                    let (dst, feedback, time) = surface.worker.as_mut()
++                        .and_then(|w| w.pending.take()).context("unexpected worker completion")?;
++                    surface.compositor.queue_isolated_frame(&dst, fence, (feedback, time))?;
++                    Ok(())
++                });
++                if let Err(err) = queued {
++                    error!("isolated output failed, withdrawing it: {err:#}");
++                    if let Err(err) = surface.compositor.clear() {
++                        error!("failed to clear isolated KMS surface: {err}");
++                    }
++                    tty.connector_disconnected(&mut state.niri, node, crtc);
++                    tty.refresh_ipc_outputs(&mut state.niri);
++                }
++            }).map_err(|err| anyhow!("worker completion source: {err}"))?;
++            Some(OutputWorker { bridge: None, sender, pending: None })
++        } else { None };
++
+         if self.debug_tint {
+             compositor.set_debug_flags(DebugFlags::TINT);
+         }
+ 
+         let mut dmabuf_feedback = None;
+-        if let Ok(primary_renderer) = self.gpu_manager.single_renderer(&self.primary_render_node) {
++        if !isolated {
++          if let Ok(primary_renderer) = self.gpu_manager.single_renderer(&self.primary_render_node) {
+             let primary_formats = primary_renderer.dmabuf_formats();
+ 
+             match surface_dmabuf_feedback(
+@@ -1584,6 +1656,7 @@ impl Tty {
+             }
+         }
+ 
++          }
+         // Some buggy monitors replug upon powering off, so powering on here would prevent such
+         // monitors from powering off. Therefore, we avoid unconditionally powering on.
+         if !niri.monitors_active {
+@@ -1606,6 +1679,7 @@ impl Tty {
+             tracy_client::PlotName::new_leak(format!("{connector_name} sequence delta"));
+ 
+         let surface = Surface {
++            worker,
+             name: output_name,
+             connector: connector.handle(),
+             compositor,
+@@ -1949,6 +2023,13 @@ impl Tty {
+             return rv;
+         }
+ 
++        if self.workers_paused && surface.worker.is_some() {
++            queue_estimated_vblank_timer(niri, output.clone(), target_presentation_time);
++            return RenderResult::NoDamage;
++        }
++        if surface.worker.as_ref().is_some_and(|w| w.pending.is_some()) {
++            return RenderResult::Skipped;
++        }
+         let mut renderer = match self.gpu_manager.renderer(
+             &self.primary_render_node,
+             &device.render_node.unwrap_or(self.primary_render_node),
+@@ -2017,8 +2098,8 @@ impl Tty {
+                         .borrow()
+                         .debug
+                         .wait_for_frame_completion_before_queueing;
+-                if needs_sync {
+-                    if let PrimaryPlaneElement::Swapchain(element) = res.primary_element {
++                if needs_sync && surface.worker.is_none() {
++                    if let PrimaryPlaneElement::Swapchain(ref element) = res.primary_element {
+                         let _span = tracy_client::span!("wait for completion");
+                         if let Err(err) = element.sync.wait() {
+                             warn!("error waiting for frame completion: {err:?}");
+@@ -2036,7 +2117,30 @@ impl Tty {
+                         niri.take_presentation_feedbacks(output, &res.states);
+                     let data = (presentation_feedbacks, target_presentation_time);
+ 
+-                    match drm_compositor.queue_frame(data) {
++                    let queued = if let Some(worker) = &mut surface.worker {
++                        let send = worker.sender.clone();
++                        // Keep presentation feedback on the event loop; only native
++                        // buffers and fences travel through the worker thread.
++                        let submitted: anyhow::Result<()> = (|| {
++                            let (src, dst) = res.isolated_pair.context("missing isolated pair")?;
++                            let PrimaryPlaneElement::Swapchain(plane) = res.primary_element else {
++                                bail!("unexpected isolated direct scanout");
++                            };
++                            let acquire = plane.sync.export().context("missing Intel native fence")?;
++                            if worker.bridge.is_none() {
++                                worker.bridge = Some(super::worker_bridge::Bridge::start()?);
++                            }
++                            worker.bridge.as_mut().unwrap().submit(src, dst.clone(), acquire, move |result| { let _ = send.send(result); })?;
++                            worker.pending = Some((dst, data.0, data.1));
++                            Ok(())
++                        })();
++                        if let Err(err) = submitted {
++                            let _ = worker.sender.send(Err(err));
++                        }
++                        // A queued error above withdraws the output on the event loop.
++                        Ok(())
++                    } else { drm_compositor.queue_frame(data) };
++                    match queued {
+                         Ok(()) => {
+                             let output_state = niri.output_state.get_mut(output).unwrap();
+                             let new_state = RedrawState::WaitingForVBlank {
+diff --git a/src/main.rs b/src/main.rs
+index e80992e..efb6658 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -136,6 +136,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
+         }
+     }
+ 
++    // Prime the process-local GLVND vendor registry before starting threads.
++    // Do not export the compositor's selection to launched applications.
++    if env::var_os("WAYLAND_DISPLAY").is_none() && env::var_os("DISPLAY").is_none() {
++        let name = "__EGL_VENDOR_LIBRARY_FILENAMES";
++        let previous = env::var_os(name);
++        env::set_var(name, "/run/opengl-driver/share/glvnd/egl_vendor.d/50_mesa.json");
++        let _devices = smithay::backend::egl::EGLDevice::enumerate()?.count();
++        match previous {
++            Some(value) => env::set_var(name, value),
++            None => env::remove_var(name),
++        }
++        if std::fs::read_to_string("/proc/self/maps")?.contains("/libEGL_nvidia.so") {
++            return Err("unexpected NVIDIA EGL vendor before compositor startup".into());
++        }
++    }
++
+     // Needs to be done before starting Tracy, so that it applies to Tracy's threads.
+     niri::utils::signals::block_early().unwrap();
+ 

@@ -212,6 +212,74 @@ class OfflineControllerTests(unittest.TestCase):
         apps = [{'name': 'GNOME', 'kind': 'application', 'pids': [42], 'pid_count': 65}]
         self.assertEqual(self.controller['non_compositor_owners'](apps, 42), apps)
 
+    def test_niri_releases_gpu_even_without_an_external_output(self):
+        action = self.controller['detach_host_hdmi']
+        snapshot = {'backend': 'niri', 'shellPid': 42, 'outputs': {'eDP-1': {}},
+                    'layoutDetached': False}
+        monitor = Mock(side_effect=[snapshot, {'changed': True}])
+        inspect = Mock(side_effect=[json.dumps({'owners': []}), json.dumps({'owners': []})])
+        with patch.dict(action.__globals__, {'host_display': monitor, 'gpu': inspect}):
+            with patch('subprocess.check_output', return_value='1690\n'):
+                result = action()
+        monitor.assert_any_call('detach', result)
+        self.assertTrue(result['layoutDetached'])
+        self.assertTrue((self.root / 'linux-displays-before-gaming.json').is_file())
+
+    def test_niri_recovery_restores_detached_include_without_stale_snapshot(self):
+        action = self.controller['recover_host_display']
+        snapshot = {'backend': 'niri', 'layoutDetached': True, 'shellPid': 42}
+        monitor = Mock(return_value={'restored': True})
+        with patch.dict(action.__globals__, {'host_display': monitor}):
+            action(snapshot)
+        monitor.assert_called_once_with('restore', snapshot)
+
+    def test_failed_pre_vm_restore_remains_persistent_through_run_cleanup(self):
+        assets = self.root / 'assets'
+        assets.mkdir()
+        for name in ('disk.qcow2', 'OVMF_VARS.fd', 'tpm2-00.permall'):
+            (assets / name).touch()
+        snapshot = {'backend': 'niri', 'shellPid': 42, 'outputs': {'eDP-1': {}},
+                    'layoutDetached': False}
+        monitor = Mock(side_effect=[snapshot, {'changed': True}, RuntimeError('restore failed')])
+        inspect = Mock(side_effect=[json.dumps({'owners': []}), RuntimeError('owner scan failed')])
+        notifications = Mock()
+        action = self.controller['run']
+        with patch.dict(action.__globals__, {
+            'CONFIG': {'gaming_enabled': True}, 'ASSETS': assets,
+            'host_display': monitor, 'gpu': inspect, 'notify': notifications,
+            'external_vm_running': lambda: False,
+        }), patch.object(Path, 'is_char_device', return_value=True), \
+             patch('resource.getrlimit', return_value=(resource.RLIM_INFINITY, resource.RLIM_INFINITY)), \
+             patch('runpy.run_path', return_value={'verify': Mock(return_value=42)}), \
+             patch('signal.signal'), patch('subprocess.check_output', return_value='1690\n'), \
+             patch('subprocess.Popen') as launch:
+            with self.assertRaisesRegex(RuntimeError, 'restore failed'):
+                action('gaming')
+            saved = json.loads((self.root / 'status.json').read_text())
+            self.assertEqual(saved['state'], 'display-recovery-failed')
+            self.assertEqual(saved['display_recovery'], 'failed')
+            self.assertIn('owner scan failed', saved['error'])
+            self.assertIn('restore failed', saved['error'])
+            self.assertTrue(json.loads((self.root / 'linux-displays-before-gaming.json').read_text())['layoutDetached'])
+            with self.assertRaisesRegex(RuntimeError, 'Previous Linux GPU/display recovery failed'):
+                action('gaming')
+            launch.assert_not_called()
+        self.assertEqual([call.args[0] for call in monitor.call_args_list], ['snapshot', 'detach', 'restore'])
+        self.assertTrue(notifications.call_args.args[1])
+        self.assertIn('display recovery failed', notifications.call_args.args[0])
+
+    def test_handoff_failure_restored_successfully_clears_durable_pending_flag(self):
+        snapshot = {'backend': 'niri', 'shellPid': 42, 'outputs': {'eDP-1': {}}}
+        monitor = Mock(side_effect=[snapshot, RuntimeError('detach failed'), {'restored': True}])
+        action = self.controller['detach_host_hdmi']
+        with patch.dict(action.__globals__, {
+            'host_display': monitor, 'gpu': Mock(return_value=json.dumps({'owners': []})),
+        }), patch('subprocess.check_output', return_value='1690\n'):
+            with self.assertRaisesRegex(RuntimeError, 'detach failed'):
+                action()
+        saved = json.loads((self.root / 'linux-displays-before-gaming.json').read_text())
+        self.assertFalse(saved['layoutDetached'])
+
     def test_busy_application_prevents_even_temporary_monitor_changes(self):
         action = self.controller['detach_host_hdmi']
         monitor = Mock(return_value={'shellPid': 42})

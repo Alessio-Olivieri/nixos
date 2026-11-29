@@ -38,7 +38,11 @@ let
     exec "$@"
   '';
 in {
-  environment.sessionVariables = intel;
+  # In the isolated Niri trial the compositor selects Mesa in-process.
+  # Ordinary clients (including systemd user services) keep vendor discovery;
+  # explicit intel-only/nvidia-offload launchers retain their full selectors.
+  environment.sessionVariables = if pkgs.niri.precisionIsolatedOutput or false
+    then builtins.removeAttrs intel [ "__EGL_VENDOR_LIBRARY_FILENAMES" ] else intel;
   # The stock offload helper does not clear inherited EGL/Vulkan restrictions.
   # Keep its option enabled for existing Lutris integration, but prefer this one.
   environment.systemPackages = [ intelRun (lib.hiPrio offload) ];

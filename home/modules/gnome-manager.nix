@@ -29,7 +29,9 @@ let
   latteGtk4 = "${latteTheme}/gtk-4.0";
 
   # --- Updated Script ---
-  switch-theme = pkgs.writeShellScriptBin "switch-theme" ''
+  switch-theme = if config.gnome-manager.safeThemeSwitching
+    then import ../../modules/niri-replacements/theme.nix { inherit pkgs; }
+    else pkgs.writeShellScriptBin "switch-theme" ''
     set -euo pipefail
 
     MODE=''${1:?Usage: switch-theme dark|light}
@@ -143,6 +145,11 @@ in
 {
   options = {
     gnome-manager.enable = lib.mkEnableOption "Enables gnome Nix settings";
+    gnome-manager.safeThemeSwitching = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Share the non-destructive theme helper with the Precision Niri session.";
+    };
     gnome-manager.batteryHealthCharging = lib.mkOption {
       type = lib.types.bool;
       default = true;

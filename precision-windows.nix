@@ -4,7 +4,11 @@ let
   windows = import ./modules/precision-windows/package.nix {
     inherit lib pkgs lookingGlass;
     gamingEnabled = config.services.precision-windows.gamingEnabled;
+    niriGamingEnabled = config.services.precision-windows.niriGamingEnabled;
     requiredMutter = "${pkgs.mutter}/lib/libmutter-18.so.0.0.0";
+    requiredNiri = "${pkgs.niri}/bin/niri";
+    requiredNiriConfig = if config.programs.niri.enable
+      then config.system.build.precisionNiriConfig else null;
   };
 in
 {
@@ -13,6 +17,9 @@ in
     ./modules/precision-windows/host-compositor.nix
   ];
   services.gpu-indicator.enable = true;
+  # Operator opt-in after ordinary desktop validation. Run
+  # `precision-windows qualify-niri` before the first supervised Gaming cycle.
+  services.precision-windows.niriGamingEnabled = true;
   services.ollama.package = pkgs.ollama-cuda.override { cudaArches = [ "sm_86" ]; };
   # The console stays on i915; NVIDIA has no host framebuffer to retain it.
   hardware.nvidia.moduleParams.nvidia-drm.fbdev = lib.mkForce 0;
@@ -32,7 +39,8 @@ in
     SUBSYSTEM=="kvmfr", KERNEL=="kvmfr0", OWNER="lexyo", GROUP="kvm", MODE="0600"
   '';
   # Run before 73-seat-late.rules applies active-session access permissions.
-  services.udev.packages = [ (pkgs.writeTextDir "lib/udev/rules.d/70-precision-ds4.rules" ''
+  services.udev.packages = [ (pkgs.writeTextDir "lib/udev/rules.d/70-precision-windows-usb.rules" ''
+    SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0451", ATTR{idProduct}=="e022", TAG+="uaccess"
     SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="054c", ATTR{idProduct}=="09cc", TAG+="uaccess"
   '') ];
   # Do not force connector off/detect or synthesize HOTPLUG during activation.
