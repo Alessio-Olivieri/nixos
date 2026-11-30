@@ -16,8 +16,11 @@ let
   # actual session still uses trialConfig with all normal store references.
   parserConfig = pkgs.writeText "precision-niri-trial-validate.kdl"
     (builtins.unsafeDiscardStringContext configFile.text);
-  fuzzelConfig = pkgs.writeText "precision-niri-fuzzel-validate.ini"
-    (builtins.unsafeDiscardStringContext home.xdg.configFile."niri-trial/fuzzel.ini".text);
+  themeFiles = import ./desktop/theme-files.nix { inherit pkgs; };
+  fuzzelConfig = pkgs.writeText "precision-niri-fuzzel-dark-validate.ini"
+    (builtins.unsafeDiscardStringContext themeFiles.dark."fuzzel.ini".text);
+  fuzzelLightConfig = pkgs.writeText "precision-niri-fuzzel-light-validate.ini"
+    (builtins.unsafeDiscardStringContext themeFiles.light."fuzzel.ini".text);
   gamingLauncher = lib.findFirst
     (package: (package.name or "") == "windows-gaming.desktop")
     (throw "The Precision Windows Gaming launcher is missing")
@@ -37,6 +40,9 @@ let
     test -r ${localConfig}
     ${config.programs.niri.package}/bin/niri validate --config ${parserConfig}
     ${pkgs.fuzzel}/bin/fuzzel --config ${fuzzelConfig} --check-config
+    ${pkgs.fuzzel}/bin/fuzzel --config ${fuzzelLightConfig} --check-config
+    ${config.programs.niri.package}/bin/niri validate --config ${themeFiles.dark."appearance.kdl"}
+    ${config.programs.niri.package}/bin/niri validate --config ${themeFiles.light."appearance.kdl"}
     test -f ${gamingLauncherCheck}/share/applications/windows-gaming.desktop
     touch "$out"
   '';

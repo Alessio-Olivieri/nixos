@@ -62,7 +62,7 @@ def clipboard_watch() -> None:
 
 
 def choose(prompt: str, choices: list[str]) -> str:
-    config = Path.home() / ".config/niri-trial/fuzzel.ini"
+    config = Path.home() / ".config/unified-theme/niri/fuzzel.ini"
     style = ["--config", str(config)] if config.is_file() else []
     result = command(
         "fuzzel", *style, "--dmenu", "--prompt", prompt + ": ", "--lines", str(min(12, len(choices))),
@@ -77,7 +77,7 @@ def clipboard() -> None:
     if not listing.stdout:
         notify("Clipboard", "History is empty. New copies stay private to this Niri login.")
         return
-    selected = command("fuzzel", "--config", str(Path.home() / ".config/niri-trial/fuzzel.ini"),
+    selected = command("fuzzel", "--config", str(Path.home() / ".config/unified-theme/niri/fuzzel.ini"),
                        "--dmenu", "--prompt", "Clipboard: ", input=listing.stdout, stdout=subprocess.PIPE, check=False)
     if selected.returncode != 0 or not selected.stdout:
         return
@@ -106,17 +106,9 @@ def is_night(hour: int, light_hour: int, dark_hour: int) -> bool:
 
 
 def theme_watch() -> None:
+    # Compatibility entry point; the common service owns scheduling on every DE.
     require_niri()
-    light_hour = int(os.environ.get("NIRI_REPLACEMENTS_LIGHT_HOUR", "7"))
-    dark_hour = int(os.environ.get("NIRI_REPLACEMENTS_DARK_HOUR", "20"))
-    previous = None
-    while True:
-        hour = dt.datetime.now().hour
-        current = "dark" if is_night(hour, light_hour, dark_hour) else "light"
-        if current != previous:
-            theme(current)
-            previous = current
-        time.sleep(60)
+    command("switch-theme", "watch", check=True)
 
 
 def qr_file(name: str) -> Path:

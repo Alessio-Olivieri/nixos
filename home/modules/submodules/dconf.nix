@@ -154,11 +154,9 @@ with lib.hm.gvariant;
     };
 
     "org/gnome/desktop/interface" = {
-      accent-color = "purple";
 #      color-scheme = "default";
       enable-animations = true;
       enable-hot-corners = true;
-      icon-theme = "Papirus-Dark";
       show-battery-percentage = true;
     };
 

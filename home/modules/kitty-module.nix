@@ -1,5 +1,6 @@
 { pkgs, lib, config, ... }:
-{
+let assets = import ./unified-theme/assets.nix { inherit pkgs; };
+in {
     options = {
         kitty-module.enable = lib.mkEnableOption "Enables kitty";
     };
@@ -8,9 +9,9 @@
           # basic configuration of kitty, please change to your own
 
         xdg.configFile = {
-            "kitty/dark-theme.auto.conf".source = ./submodules/kitty-themes/dark-theme.auto.conf;
-            "kitty/light-theme.auto.conf".source = ./submodules/kitty-themes/light-theme.auto.conf;
-            "kitty/no-preference-theme.auto.conf".source = ./submodules/kitty-themes/no-preference-theme.auto.conf;
+            "kitty/dark-theme.auto.conf".source = "${assets}/dark/kitty.conf";
+            "kitty/light-theme.auto.conf".source = "${assets}/light/kitty.conf";
+            "kitty/no-preference-theme.auto.conf".source = "${assets}/light/kitty.conf";
           };
             programs.kitty = {
                 enable = true;

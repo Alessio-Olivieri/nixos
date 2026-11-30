@@ -13,6 +13,14 @@ let
   };
 
   obsidianLocalStoragePython = pkgs.python3.withPackages (ps: [ ps.plyvel ]);
+  appearanceHelper = ./obsidian/appearance.py;
+  palettesFile = pkgs.writeText "obsidian-unified-palettes.json"
+    (builtins.toJSON (import ./unified-theme/palettes.nix));
+  appearanceTool = pkgs.writeShellScriptBin "obsidian-theme-setup" ''
+    exec ${pkgs.python3}/bin/python3 ${appearanceHelper} \
+      --config-dir ${lib.escapeShellArg "${vaultPath}/${desktopConfigDir}"} \
+      --palettes ${palettesFile} "$@"
+  '';
 in
 {
   options = {
@@ -20,8 +28,13 @@ in
   };
 
   config = lib.mkIf config.obsidian-module.enable {
+    home.packages = [ appearanceTool ];
     home.activation.obsidianDesktopConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       set -euo pipefail
+
+      # The existing vault/config-folder setup is retained, but no application
+      # state is written while Obsidian may hold a newer in-memory copy.
+      if ${pkgs.python3}/bin/python3 ${appearanceHelper} --check-idle; then
 
       vault_path="${vaultPath}"
       default_config="$vault_path/${defaultConfigDir}"
@@ -39,13 +52,7 @@ in
       ln -sfn "${catppuccin-obsidian}/theme.css" "$theme_dir/theme.css"
       ln -sfn "${catppuccin-obsidian}/manifest.json" "$theme_dir/manifest.json"
 
-      cat > "$desktop_config/appearance.json" <<'JSON'
-{
-  "theme": "obsidian",
-  "cssTheme": "Catppuccin",
-  "baseColorScheme": "dark"
-}
-JSON
+      ${appearanceTool}/bin/obsidian-theme-setup
 
       mkdir -p "$HOME/.config/obsidian"
       tmp="$(${pkgs.coreutils}/bin/mktemp)"
@@ -132,6 +139,7 @@ try:
 finally:
     db.close()
 PY
+      fi
     '';
   };
 }

@@ -23,7 +23,8 @@ in
 
       settings = {
         # Appearance
-        theme = "catppuccin-frappe";
+        # The shared runtime atomically updates this watched theme file.
+        theme = "unified-catppuccin";
         pane_frames = true;
         simplified_ui = false;
         show_startup_tips = false;

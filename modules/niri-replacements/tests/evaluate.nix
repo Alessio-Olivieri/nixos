@@ -13,6 +13,7 @@ let
     inherit (machine.nixosConfigurations.precision) pkgs;
     modules = [
       ../home.nix
+      ../../../home/modules/unified-theme.nix
       {
         _module.args.osConfig = nixos;
         home.username = "lexyo";
@@ -28,9 +29,7 @@ let
   services = home.config.systemd.user.services;
   featureBindingsFile = home.config.xdg.configFile."niri-replacements/bindings.kdl".source;
   featureBindings = home.config.xdg.configFile."niri-replacements/bindings.kdl".text;
-  liveThemeCheck = import ./theme-gtk4-check.nix {
-    inherit (machine.nixosConfigurations.precision) pkgs;
-  };
+
 in
 assert nixos.programs.niri.enable;
 assert nixos.services.displayManager.gdm.enable && nixos.services.desktopManager.gnome.enable;
@@ -40,10 +39,10 @@ assert builtins.any (r: r.from == 1714 && r.to == 1764) nixos.networking.firewal
 assert services ? niri-replacements-kdeconnect-daemon;
 assert services ? niri-replacements-kdeconnect-indicator;
 assert services ? niri-replacements-clipboard;
-assert services ? niri-replacements-theme;
+assert services ? unified-theme;
 assert services ? niri-replacements-night-light;
 assert services.niri-replacements-clipboard.Unit.BindsTo == [ "niri.service" ];
-assert services.niri-replacements-theme.Unit.BindsTo == [ "niri.service" ];
+assert !(services ? niri-replacements-theme);
 assert builtins.match ".*Mod\\+Shift\\+B.*bluetooth.*" featureBindings != null;
 assert builtins.match ".*Mod\\+Shift\\+T.*theme-toggle.*" featureBindings != null;
 assert services.niri-replacements-night-light.Unit.BindsTo == [ "niri.service" ];
@@ -51,7 +50,6 @@ assert home.config.niri-replacements.nightLight.temperature == 3509;
 assert home.config.niri-replacements.nightLight.from == "20:00";
 assert home.config.niri-replacements.nightLight.to == "06:00";
 machine.nixosConfigurations.precision.pkgs.runCommand "niri-replacements-evaluation-check" { } ''
-  test -e ${liveThemeCheck}
   export PATH=${machine.nixosConfigurations.precision.pkgs.lib.makeBinPath [
     machine.nixosConfigurations.precision.pkgs.qrencode
   ]}:$PATH

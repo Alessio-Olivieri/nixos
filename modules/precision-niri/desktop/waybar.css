@@ -1,24 +1,25 @@
+/* Managed by unified-theme. Palette tokens are generated from palettes.nix. */
 * { border: none; border-radius: 0; font-family: "JetBrainsMono Nerd Font", sans-serif; font-size: 12px; min-height: 0; }
-window#waybar { background: rgba(24, 24, 37, 0.96); color: #cdd6f4; }
-tooltip { background: #1e1e2e; border: 1px solid #45475a; border-radius: 9px; }
-#workspaces button { padding: 0 8px; margin: 4px 1px; color: #a6adc8; border-radius: 5px; }
-#workspaces button.active { background: #cba6f7; color: #181825; }
-#workspaces button.urgent { background: #f38ba8; color: #181825; }
-#workspaces button:hover { background: #45475a; color: #cdd6f4; }
-#window { margin-left: 10px; color: #a6adc8; }
-#clock { font-weight: bold; color: #cdd6f4; }
-#custom-launcher { color: #cba6f7; font-size: 17px; padding: 0 12px; }
-#custom-power { color: #f38ba8; padding: 0 13px; }
-#custom-settings { color: #cba6f7; padding: 0 9px; }
+window#waybar { background: alpha(@mantle@, 0.96); color: @text@; }
+tooltip { background: @base@; border: 1px solid @surface1@; border-radius: 9px; }
+#workspaces button { padding: 0 8px; margin: 4px 1px; color: @subtext0@; border-radius: 5px; }
+#workspaces button.active { background: @lavender@; color: @mantle@; }
+#workspaces button.urgent { background: @red@; color: @mantle@; }
+#workspaces button:hover { background: @surface1@; color: @text@; }
+#window { margin-left: 10px; color: @subtext0@; }
+#clock { font-weight: bold; color: @text@; }
+#custom-launcher { color: @lavender@; font-size: 17px; padding: 0 12px; }
+#custom-power { color: @red@; padding: 0 13px; }
+#custom-settings { color: @lavender@; padding: 0 9px; }
 #tray, #network, #pulseaudio, #backlight, #battery, #idle_inhibitor, #custom-gpu, #custom-notifications { padding: 0 8px; }
-#custom-gpu.integrated { color: #a6e3a1; }
-#custom-gpu.nvidia { color: #f9e2af; }
-#custom-gpu.passthrough { color: #89b4fa; }
-#custom-gpu.stale, #custom-gpu.unknown { color: #a6adc8; }
-#battery.warning { color: #f9e2af; }
-#battery.critical:not(.charging) { color: #f38ba8; }
-#battery.charging { color: #a6e3a1; }
-#network.disconnected, #pulseaudio.muted { color: #6c7086; }
-#idle_inhibitor.activated { color: #f9e2af; }
+#custom-gpu.integrated { color: @green@; }
+#custom-gpu.nvidia { color: @yellow@; }
+#custom-gpu.passthrough { color: @blue@; }
+#custom-gpu.stale, #custom-gpu.unknown { color: @subtext0@; }
+#battery.warning { color: @yellow@; }
+#battery.critical:not(.charging) { color: @red@; }
+#battery.charging { color: @green@; }
+#network.disconnected, #pulseaudio.muted { color: @overlay0@; }
+#idle_inhibitor.activated { color: @yellow@; }
 
 #custom-profile, #bluetooth { padding: 0 8px; }

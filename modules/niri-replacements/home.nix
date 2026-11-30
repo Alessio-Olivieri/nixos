@@ -1,18 +1,8 @@
 { config, options, lib, pkgs, osConfig ? { }, ... }:
 let
   cfg = config.niri-replacements;
-  mocha = pkgs.catppuccin-gtk.override {
-    accents = [ "lavender" ];
-    size = "standard";
-    variant = "mocha";
-  };
-  latte = pkgs.catppuccin-gtk.override {
-    accents = [ "lavender" ];
-    size = "standard";
-    variant = "latte";
-  };
   kdeConnect = pkgs.kdePackages.kdeconnect-kde;
-  themeHelper = import ./theme.nix { inherit pkgs; };
+  themeHelper = config.unified-theme.package;
   python = pkgs.python3.withPackages (p: [ p.pyzbar p.pillow ]);
   control = pkgs.writeShellApplication {
     name = "niri-replacements";
@@ -23,8 +13,6 @@ let
     ];
     text = ''
       export NIRI_REPLACEMENTS_SELF="$0"
-      export NIRI_REPLACEMENTS_LIGHT_HOUR="${toString cfg.lightHour}"
-      export NIRI_REPLACEMENTS_DARK_HOUR="${toString cfg.darkHour}"
       export NIRI_NIGHT_LIGHT_SCHEDULE="${cfg.nightLight.from}–${cfg.nightLight.to} at ${toString cfg.nightLight.temperature} K"
       export NIRI_SMBIOS_COMMAND="${pkgs.libsmbios}/sbin/smbios-battery-ctl"
       export NIRI_CHARGE_START="${toString (osConfig.services.tlp.settings.START_CHARGE_THRESH_BAT0 or 75)}"
@@ -62,7 +50,6 @@ let
     "niri-replacements-kdeconnect-daemon"
     "niri-replacements-kdeconnect-indicator"
     "niri-replacements-clipboard"
-    "niri-replacements-theme"
     "niri-replacements-night-light"
   ];
 in
@@ -74,16 +61,6 @@ in
       readOnly = true;
       default = control;
       description = "The pinned desktop helper used by the Precision settings menu.";
-    };
-    lightHour = lib.mkOption {
-      type = lib.types.ints.between 0 23;
-      default = 7;
-      description = "Local hour at which the Niri theme watcher selects the light theme.";
-    };
-    darkHour = lib.mkOption {
-      type = lib.types.ints.between 0 23;
-      default = 20;
-      description = "Local hour at which the Niri theme watcher selects the dark theme.";
     };
     nightLight = {
       from = lib.mkOption {
@@ -105,7 +82,7 @@ in
   };
 
   config = lib.mkIf cfg.enable ({
-    home.packages = [ control mocha latte pkgs.papirus-icon-theme ];
+    home.packages = [ control ];
 
     xdg.configFile = {
       "niri-replacements/bindings.kdl".text = bindings;
@@ -133,9 +110,6 @@ in
             Restart = "always";
           };
         };
-      niri-replacements-theme = niriService
-        "Scheduled GTK theme for Niri"
-        "${control}/bin/niri-replacements theme-watch";
       # Niri 26.04 implements wlr-gamma-control; keep one gamma client per session.
       # Stopping this unit releases the controls and restores neutral gamma.
       niri-replacements-night-light = niriService
@@ -144,10 +118,6 @@ in
     };
 
     assertions = [
-      {
-        assertion = cfg.lightHour != cfg.darkHour;
-        message = "niri-replacements lightHour and darkHour must differ.";
-      }
       {
         assertion = cfg.nightLight.from != cfg.nightLight.to;
         message = "Night Light start and end times must differ.";
@@ -158,8 +128,7 @@ in
       }
     ];
   } // lib.optionalAttrs (options ? gnome-manager.safeThemeSwitching) {
-    # Only the Precision integration opts into the shared helper. Other hosts
-    # retain their existing GNOME module behavior.
+    # Retained compatibility flag; all hosts now use the shared helper.
     gnome-manager.safeThemeSwitching = true;
   });
 }

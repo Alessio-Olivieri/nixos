@@ -22,7 +22,9 @@ let
     '';
   };
   helper = "${desktop}/bin/niri-trial-desktop";
-  privateConfig = name: config.xdg.configFile."niri-trial/${name}".source;
+  privateConfig = name: if lib.elem name [ "waybar.css" "fuzzel.ini" "mako.conf" "swaylock.conf" ]
+    then "${config.xdg.configHome}/unified-theme/niri/${name}"
+    else config.xdg.configFile."niri-trial/${name}".source;
   sessionService = description: command: {
     Unit = {
       Description = description;
@@ -50,6 +52,7 @@ let
     position = "top";
     height = 32;
     spacing = 2;
+    reload_style_on_change = true;
     "modules-left" = [ "custom/launcher" "niri/workspaces" "niri/window" ];
     "modules-center" = [ "clock" ];
     "modules-right" = lib.optional hasGpuCollector "custom/gpu" ++ [
@@ -120,6 +123,7 @@ let
     "custom/power" = { format = "󰐥"; "tooltip-format" = "Power and session"; "on-click" = "${helper} power"; };
   };
 in {
+  imports = [ ./theme.nix ];
   # Only the namespaced helper is linked into the user profile. Other programs
   # run by absolute store path or the helper's private PATH, so their desktop
   # files, autostarts and D-Bus activation registrations are not newly exposed
@@ -136,13 +140,14 @@ in {
 
   xdg.configFile = {
     "niri-trial/config.kdl".text = builtins.replaceStrings
-      [ "@KEYBOARD_LAYOUT@" "@KEYBOARD_VARIANT@" "@KEYBOARD_OPTIONS@" "@DESKTOP_HELPER@" "@WPCTL@" "@PLAYERCTL@" "@BRIGHTNESSCTL@" "@OUTPUTS_CONFIG@" "@FEATURE_BINDINGS@" "@LOCAL_CONFIG@" "@XWAYLAND_SATELLITE@" ]
+      [ "@KEYBOARD_LAYOUT@" "@KEYBOARD_VARIANT@" "@KEYBOARD_OPTIONS@" "@DESKTOP_HELPER@" "@WPCTL@" "@PLAYERCTL@" "@BRIGHTNESSCTL@" "@OUTPUTS_CONFIG@" "@FEATURE_BINDINGS@" "@LOCAL_CONFIG@" "@XWAYLAND_SATELLITE@" "@APPEARANCE_CONFIG@" ]
       [ (builtins.toJSON xkb.layout) (builtins.toJSON xkb.variant) (builtins.toJSON xkb.options) helper
         "${pkgs.wireplumber}/bin/wpctl" "${pkgs.playerctl}/bin/playerctl" "${pkgs.brightnessctl}/bin/brightnessctl"
         (builtins.toJSON "${config.xdg.configFile."niri-trial/outputs.kdl".source}")
         (builtins.toJSON "${config.xdg.configFile."niri-replacements/bindings.kdl".source}")
         (builtins.toJSON "${config.xdg.configFile."niri-trial/local.kdl".source}")
-        (builtins.toJSON "${pkgs.xwayland-satellite}/bin/xwayland-satellite") ]
+        (builtins.toJSON "${pkgs.xwayland-satellite}/bin/xwayland-satellite")
+        (builtins.toJSON "${config.xdg.configHome}/unified-theme/niri/appearance.kdl") ]
       (builtins.readFile ./desktop/config.kdl);
     # Local Codex must first inspect/capture the actual laptop's existing files
     # into these repository sources. These distributed templates are empty.
@@ -151,66 +156,7 @@ in {
     "niri-trial/outputs.kdl".source = "${desktopSources}/outputs.kdl";
     "niri-trial/local.kdl".source = "${desktopSources}/local.kdl";
     "niri-trial/waybar.json".text = builtins.toJSON waybar;
-    "niri-trial/waybar.css".source = ./desktop/waybar.css;
-    "niri-trial/fuzzel.ini".text = ''
-      [main]
-      filter-desktop=yes
-      font=JetBrainsMono Nerd Font:size=11
-      terminal=${pkgs.kitty}/bin/kitty
-      width=55
-      lines=12
-      horizontal-pad=18
-      vertical-pad=12
-      inner-pad=8
-      icon-theme=Papirus-Dark
-      layer=overlay
-      [colors]
-      background=1e1e2ef2
-      text=cdd6f4ff
-      match=cba6f7ff
-      selection=45475aff
-      selection-text=cdd6f4ff
-      selection-match=f5c2e7ff
-      border=cba6f7ff
-      [border]
-      width=2
-      radius=12
-    '';
-    "niri-trial/mako.conf".text = ''
-      font=JetBrainsMono Nerd Font 10
-      background-color=#1e1e2ef2
-      text-color=#cdd6f4
-      border-color=#cba6f7
-      border-size=2
-      border-radius=10
-      padding=12
-      width=360
-      margin=12
-      default-timeout=7000
-      max-visible=5
-      anchor=top-right
-      layer=overlay
-      [urgency=critical]
-      border-color=#f38ba8
-      default-timeout=0
-    '';
-    "niri-trial/swaylock.conf".text = ''
-      color=1e1e2e
-      image=${wallpaper}
-      scaling=fill
-      font=JetBrainsMono Nerd Font
-      indicator-radius=85
-      indicator-thickness=5
-      inside-color=1e1e2edd
-      ring-color=cba6f7
-      key-hl-color=89b4fa
-      line-color=00000000
-      separator-color=00000000
-      inside-wrong-color=1e1e2edd
-      ring-wrong-color=f38ba8
-      text-color=cdd6f4
-      show-failed-attempts
-    '';
+
   };
 
   systemd.user.services = {

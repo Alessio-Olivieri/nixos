@@ -12,7 +12,7 @@ import sys
 import time
 
 
-TRIAL_CONFIG = Path.home() / ".config/niri-trial"
+TRIAL_CONFIG = Path.home() / ".config/unified-theme/niri"
 BACKLIGHT_ROOT = Path("/sys/class/backlight")
 
 

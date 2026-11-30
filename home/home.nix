@@ -30,6 +30,8 @@ in
     ./modules/bash-module.nix
     ./modules/kitty-module.nix
     ./modules/firefox-module.nix
+    ./modules/unified-theme.nix
+    ./modules/gnome-appearance.nix
     ./modules/obsidian-module.nix
     ./modules/thunderbird-module.nix
     ./modules/steam.nix
@@ -66,7 +68,6 @@ in
   programs.home-manager.enable = true;
 
   programs.starship.enable = true;
-  xdg.configFile."starship.toml".source = ./modules/submodules/starship.toml;
 
 
   
@@ -216,6 +217,7 @@ in
     pkgsUnstable.codex
 
     (pkgsUnstable.callPackage ./packages/geteduroam.nix {})
+      pkgsUnstable.github-copilot-cli
     prismlauncher
     cryptomator
     ];

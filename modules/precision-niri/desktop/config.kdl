@@ -16,10 +16,12 @@ input {
     touchpad {
         tap
         natural-scroll
+        scroll-factor horizontal=1.0 vertical=0.6
     }
     mouse {
         accel-profile "flat"
         accel-speed -0.244635
+        scroll-factor horizontal=1.0 vertical=0.6
     }
     // Delegate the physical power key to logind's Precision hibernate policy.
     // Niri 26.04 hardcodes suspend before configured binds, so a custom binding
@@ -29,6 +31,10 @@ input {
 
 layout {
     gaps 3
+    struts {
+        left -3
+        right -3
+    }
     center-focused-column "on-overflow"
     preset-column-widths {
         proportion 0.38195
@@ -38,8 +44,6 @@ layout {
     default-column-width { proportion 0.5; }
     focus-ring {
         width 2
-        active-color "#cba6f7"
-        inactive-color "#585b70"
     }
     border { off; }
     shadow {
@@ -66,7 +70,7 @@ prefer-no-csd
 screenshot-path "~/Pictures/NiriTrial/Screenshot-%Y-%m-%d-%H-%M-%S.png"
 
 window-rule {
-    match app-id=r#"firefox$"# title="^Picture-in-Picture$"
+    match app-id=r#"^(firefox|firefox-esr)$"# title="^Picture-in-Picture$"
     open-floating true
 }
 window-rule {
@@ -190,5 +194,7 @@ output "LG Electronics LG FULL HD 0x01010101" {
 // Edit modules/precision-niri/desktop/{outputs,local}.kdl and rebuild.
 include @OUTPUTS_CONFIG@
 include @FEATURE_BINDINGS@
+// Appearance-only include; output/renderer/VFIO includes remain independent.
+include optional=true @APPEARANCE_CONFIG@
 include @LOCAL_CONFIG@
 include optional=true "~/.config/niri-trial/windows-gpu.kdl"

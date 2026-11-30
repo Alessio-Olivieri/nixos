@@ -1,9 +1,9 @@
 {
     "editor.minimap.enabled": false,
     "window.titleBarStyle": "custom",
-    "workbench.colorTheme": "Catppuccin Frappé",
-    "workbench.iconTheme": "catppuccin-frappe",
-    "workbench.preferredDarkColorTheme": "Catppuccin Frappé",
+    "workbench.colorTheme": "Catppuccin Mocha",
+    "workbench.iconTheme": "catppuccin-mocha",
+    "workbench.preferredDarkColorTheme": "Catppuccin Mocha",
     "workbench.preferredLightColorTheme": "Catppuccin Latte",
     "explorer.confirmDelete": false,
     "explorer.confirmDragAndDrop": false,

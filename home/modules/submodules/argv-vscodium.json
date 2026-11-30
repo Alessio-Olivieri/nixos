@@ -21,5 +21,6 @@
 
 	// Unique id used for correlating crash reports sent from this instance.
 	// Do not edit this value.
-	"crash-reporter-id": "c5b240d7-1aae-42ac-bd6e-6516af28cfe6"
+	"crash-reporter-id": "c5b240d7-1aae-42ac-bd6e-6516af28cfe6",
+	"password-store": "basic"
 }
