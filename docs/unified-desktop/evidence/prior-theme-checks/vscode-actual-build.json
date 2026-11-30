@@ -1,0 +1,14 @@
+[
+  {
+    "file": "mocha.json",
+    "changed_ui_keys": 26,
+    "syntax_unchanged": true,
+    "focus": "#b4befe"
+  },
+  {
+    "file": "latte.json",
+    "changed_ui_keys": 26,
+    "syntax_unchanged": true,
+    "focus": "#7287fd"
+  }
+]

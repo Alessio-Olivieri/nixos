@@ -1,0 +1,18 @@
+[
+  {
+    "label": "light-niri",
+    "exit": 0
+  },
+  {
+    "label": "light-fuzzel",
+    "exit": 0
+  },
+  {
+    "label": "dark-niri",
+    "exit": 0
+  },
+  {
+    "label": "dark-fuzzel",
+    "exit": 0
+  }
+]

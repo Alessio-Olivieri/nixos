@@ -1,0 +1,33 @@
+{
+  "implementation": "programs.vscodium.package = lib.lowPrio pkgs.vscodium",
+  "fixed_build": {
+    "exit": 0,
+    "profile": "/nix/store/jzrrkqp10zq365l701561lnsfx4fxs4b-vscode-vscodium-priority-check",
+    "ignoreCollisions": false
+  },
+  "negative_control": {
+    "expected_failure": true,
+    "command_exit": 1,
+    "builder_exit": 25,
+    "conflicting_subpath": "lib/vscode/resources.pak",
+    "log": "vscode-unprioritised-build.log"
+  },
+  "command_checks": {
+    "code": {
+      "exit": 0,
+      "version": "1.119.0"
+    },
+    "codium": {
+      "exit": 0,
+      "version": "1.116.02821"
+    }
+  },
+  "preserved": {
+    "commands": 2,
+    "desktop_entries": 4,
+    "extensions_per_editor": 12,
+    "mutable_extension_directories": true,
+    "settings_source_unchanged": true
+  },
+  "scope": "Actual two-editor buildEnv and isolated CLI checks; no full home-manager-path or graphical session test."
+}

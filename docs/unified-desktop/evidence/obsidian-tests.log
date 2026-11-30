@@ -1,0 +1,8 @@
+test_bad_json_is_preserved (test_appearance.Appearance.test_bad_json_is_preserved) ... ok
+test_initial_merge_preserves_custom_values_and_subsequent_changes (test_appearance.Appearance.test_initial_merge_preserves_custom_values_and_subsequent_changes) ... ok
+test_running_application_is_never_modified (test_appearance.Appearance.test_running_application_is_never_modified) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.002s
+
+OK

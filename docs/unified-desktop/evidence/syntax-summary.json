@@ -1,0 +1,716 @@
+{
+  "python": [
+    {
+      "path": "home/modules/obsidian/appearance.py",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/obsidian/test_appearance.py",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/unified-theme/generate.py",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/unified-theme/vscode-accent.py",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/zen-browser/check-native-messaging.py",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/zen-browser/migrate.py",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/zen-browser/provision.py",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/zen-browser/review-tabs.py",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/zen-browser/tests/test_browser_helpers.py",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/zen-browser/tests/test_migration.py",
+      "exit": 0
+    },
+    {
+      "path": "hosts/asus-fa608up/face-enrollment.py",
+      "exit": 0
+    },
+    {
+      "path": "hosts/asus-fa608up/keyboard-native.py",
+      "exit": 0
+    },
+    {
+      "path": "hosts/asus-fa608up/prepare.py",
+      "exit": 0
+    },
+    {
+      "path": "hosts/asus-fa608up/rog-background-config.py",
+      "exit": 0
+    },
+    {
+      "path": "hosts/asus-fa608up/test_keyboard_native.py",
+      "exit": 0
+    },
+    {
+      "path": "hosts/asus-fa608up/test_prepare.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/apply-component-update.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/dashboard.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl-count-fds.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl-hdmi-baseline/run.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl-output-worker/gpu.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl-output-worker/native.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl-output-worker/test_worker.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl-output-worker/wire.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl-output-worker/worker.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl-restore-tests/test_restore_ack.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl-restore-tests/test_worker_pause.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl-worker-live-check.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl-worker-pair-smoke.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl-worker-prototype/gpu.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl-worker-prototype/run.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl-worker-prototype/test_protocol.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl_trial_result.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/guest-agent.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/hdmi-activation-session.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/lifecycle-session-actions.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/probe-egl-release.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/probe-mutter-scanout.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/scanout-cpu-logout-once.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/scanout-logout-once.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/scanout-test-control.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/session-test-control.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/session-test-resume.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/test-viewer-exit.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/test_component_update.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/test_egl_trial_result.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/test_egl_worker_live_check.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/test_hdmi_activation_session.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/test_scanout_test_control.py",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/test_session_test_control.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/niri-replacements/control.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/niri-replacements/tests/test_control.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/niri-replacements/tests/test_theme.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/niri-replacements/theme.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-gpu-indicator/collector.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-gpu-indicator/tests/test_collector.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-niri/desktop/desktop.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-niri/desktop/test_desktop.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-niri/desktop/theme.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/compositor_guard.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/controller.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/cuda_probe.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/gpu.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/guest/qga-runner.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/guest_sync.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/host_display.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/niri_host.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/qualification.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/sleep_guard.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/tests/niri_config_check.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/tests/test_compositor_guard.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/tests/test_controller.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/tests/test_gpu_display.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/tests/test_guest_sync.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/tests/test_host_display.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/tests/test_niri_host.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/tests/test_qualification.py",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/tests/test_sleep_guard.py",
+      "exit": 0
+    }
+  ],
+  "shell": [
+    {
+      "path": "/workspace/scratch/256542addc37/revision2/work/nixos/docs/unified-desktop/evidence/zen-launcher-evaluated.sh",
+      "exit": 0
+    },
+    {
+      "path": "/workspace/scratch/256542addc37/revision2/work/nixos/home/modules/zen-browser/migrate-firefox-to-zen.sh",
+      "exit": 0
+    },
+    {
+      "path": "/workspace/scratch/256542addc37/revision2/work/nixos/maintenance/egl-driver-test.sh",
+      "exit": 0
+    },
+    {
+      "path": "/workspace/scratch/256542addc37/revision2/work/nixos/maintenance/egl-hdmi-baseline/build.sh",
+      "exit": 0
+    },
+    {
+      "path": "revision2/package/unified-catppuccin-zen/apply-unified-catppuccin-zen.sh",
+      "exit": 0
+    },
+    {
+      "path": "revision2/package/unified-catppuccin-zen/migrate-firefox-to-zen.sh",
+      "exit": 0
+    },
+    {
+      "path": "revision2/package/unified-catppuccin-zen/validate-local.sh",
+      "exit": 0
+    }
+  ],
+  "nix": [
+    {
+      "path": "configuration.nix",
+      "exit": 0
+    },
+    {
+      "path": "docs/unified-desktop/verify-editors.nix",
+      "exit": 0
+    },
+    {
+      "path": "flake.nix",
+      "exit": 0
+    },
+    {
+      "path": "hardware-configuration.nix",
+      "exit": 0
+    },
+    {
+      "path": "hardware-msi.nix",
+      "exit": 0
+    },
+    {
+      "path": "hardware-vivobook.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/home.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/bash-module.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/firefox-module.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/git-module.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/gnome-appearance.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/gnome-manager.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/hide-waydroid.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/kitty-module.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/obsidian-module.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/steam.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/submodules/dconf.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/submodules/gnome-theme-switcher.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/thunderbird-module.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/unified-theme/assets.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/unified-theme/palettes.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/unified-theme/vscode-theme.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/unified-theme.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/vscode-module.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/yazi-module.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/zellij-module.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/zen-browser/defaults.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/zen-browser/policies.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/zen-browser/theme.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/modules/zen-browser.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/packages/ab-download-manager.nix",
+      "exit": 0
+    },
+    {
+      "path": "home/packages/geteduroam.nix",
+      "exit": 0
+    },
+    {
+      "path": "hosts/asus-fa608up/check.nix",
+      "exit": 0
+    },
+    {
+      "path": "hosts/asus-fa608up/controls.nix",
+      "exit": 0
+    },
+    {
+      "path": "hosts/asus-fa608up/default.nix",
+      "exit": 0
+    },
+    {
+      "path": "hosts/asus-fa608up/face-enrollment.nix",
+      "exit": 0
+    },
+    {
+      "path": "hosts/asus-fa608up/graphics.nix",
+      "exit": 0
+    },
+    {
+      "path": "hosts/asus-fa608up/hardware-configuration.nix",
+      "exit": 0
+    },
+    {
+      "path": "hosts/asus-fa608up/hibernate.nix",
+      "exit": 0
+    },
+    {
+      "path": "hosts/asus-fa608up/machine.nix",
+      "exit": 0
+    },
+    {
+      "path": "hosts/asus-fa608up/windows.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/bootstrap.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/component-update-package.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl-driver-trial.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl-worker-host.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/egl-worker-niri.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/hdmi-session-test-module.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/lifecycle-session-candidate-module.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/lifecycle-session-test-package.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/mutter-hdmi-candidate.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/mutter-lifecycle-candidate.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/mutter-lifecycle-vm-test.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/mutter-scanout-candidate.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/mutter-scanout-cpu-candidate.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/niri-gpu-cleanup-candidate.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/scanout-cpu-session-candidate-module.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/scanout-cpu-test-package.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/scanout-session-candidate-module.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/scanout-test-package.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/session-test-package.nix",
+      "exit": 0
+    },
+    {
+      "path": "maintenance/xwayland-satellite-candidate.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/ai-module.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/battery-background-policy.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/delayed-lid-suspend.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/gnome.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/lutris.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/niri-auth/broker.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/niri-auth/check.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/niri-auth/default.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/niri-replacements/default.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/niri-replacements/home.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/niri-replacements/tests/evaluate.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/niri-replacements/theme.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-desktop-gpu.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-gpu-indicator/module.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-gpu-indicator/package.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-niri/default.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-niri/desktop/theme-files.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-niri/home.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-niri/theme.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-profile/module.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/host-compositor.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/looking-glass.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/precision-windows/package.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/virtualbox.nix",
+      "exit": 0
+    },
+    {
+      "path": "modules/wps-fonts.nix",
+      "exit": 0
+    },
+    {
+      "path": "msi-specific.nix",
+      "exit": 0
+    },
+    {
+      "path": "precision-camera.nix",
+      "exit": 0
+    },
+    {
+      "path": "precision-nvidia.nix",
+      "exit": 0
+    },
+    {
+      "path": "precision-vfio.nix",
+      "exit": 0
+    },
+    {
+      "path": "precision-windows.nix",
+      "exit": 0
+    },
+    {
+      "path": "vivobook-battery-optimizations.nix",
+      "exit": 0
+    }
+  ]
+}

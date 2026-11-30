@@ -1,0 +1,5 @@
+{
+  "archive": "nixos-config(3).zip",
+  "head": "4c20c5622e1471d0289d81fdde371a56e3b27ef9",
+  "status": " M README.md\n M WINDOWS-GUIDE.md\n M docs/README.md\n M docs/niri/EGL-WORKER.md\n M docs/niri/PARITY.md\n M docs/niri/PLAN.md\n M docs/niri/STATUS.md\n M docs/niri/VALIDATION.md\n M flake.nix\n M home/home.nix\n M home/modules/submodules/argv-vscodium.json\n M maintenance/egl-worker-host.nix\n"
+}

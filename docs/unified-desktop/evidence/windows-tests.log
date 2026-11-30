@@ -1,0 +1,217 @@
+Windows is not running; helper will reconcile on its next launch.
+test_active_niri_uses_exact_service_binary_and_controlled_include (test_compositor_guard.CompositorGuardTests.test_active_niri_uses_exact_service_binary_and_controlled_include) ... ok
+test_active_niri_without_controlled_include_fails_closed (test_compositor_guard.CompositorGuardTests.test_active_niri_without_controlled_include_fails_closed) ... ok
+test_calendar_helper_does_not_count (test_compositor_guard.CompositorGuardTests.test_calendar_helper_does_not_count) ... ok
+test_concurrent_gnome_and_niri_are_ambiguous (test_compositor_guard.CompositorGuardTests.test_concurrent_gnome_and_niri_are_ambiguous) ... ok
+test_deleted_mapping_refuses (test_compositor_guard.CompositorGuardTests.test_deleted_mapping_refuses) ... ok
+test_duplicate_compositor_refuses (test_compositor_guard.CompositorGuardTests.test_duplicate_compositor_refuses) ... ok
+test_exact_mapping_passes (test_compositor_guard.CompositorGuardTests.test_exact_mapping_passes) ... ok
+test_explicit_inactive_or_absent_niri_preserves_gnome (test_compositor_guard.CompositorGuardTests.test_explicit_inactive_or_absent_niri_preserves_gnome) ... ok
+test_malformed_or_transitional_query_never_falls_back (test_compositor_guard.CompositorGuardTests.test_malformed_or_transitional_query_never_falls_back) ... ok
+test_matching_text_in_a_different_config_is_not_the_reviewed_config (test_compositor_guard.CompositorGuardTests.test_matching_text_in_a_different_config_is_not_the_reviewed_config) ... ok
+test_missing_compositor_refuses (test_compositor_guard.CompositorGuardTests.test_missing_compositor_refuses) ... ok
+test_missing_pin_refuses (test_compositor_guard.CompositorGuardTests.test_missing_pin_refuses) ... ok
+test_niri_query_failure_cannot_fall_back_to_gnome (test_compositor_guard.CompositorGuardTests.test_niri_query_failure_cannot_fall_back_to_gnome) ... ok
+test_old_mapping_refuses (test_compositor_guard.CompositorGuardTests.test_old_mapping_refuses) ... ok
+test_service_query_timeout_is_fail_closed (test_compositor_guard.CompositorGuardTests.test_service_query_timeout_is_fail_closed) ... ok
+test_unqualified_active_niri_is_fail_closed (test_compositor_guard.CompositorGuardTests.test_unqualified_active_niri_is_fail_closed) ... ok
+test_untracked_niri_cannot_be_ignored_for_gnome_admission (test_compositor_guard.CompositorGuardTests.test_untracked_niri_cannot_be_ignored_for_gnome_admission) ... ok
+test_both_modes_automatically_forward_only_known_usb_models (test_controller.OfflineControllerTests.test_both_modes_automatically_forward_only_known_usb_models) ... ok
+test_busy_application_prevents_even_temporary_monitor_changes (test_controller.OfflineControllerTests.test_busy_application_prevents_even_temporary_monitor_changes) ... ok
+test_calculator_attach_is_constrained_to_selected_identity (test_controller.OfflineControllerTests.test_calculator_attach_is_constrained_to_selected_identity) ... ok
+test_cancelled_usb_chooser_does_not_connect (test_controller.OfflineControllerTests.test_cancelled_usb_chooser_does_not_connect) ... ok
+test_capture_config_uses_right_ctrl_without_automatic_capture (test_controller.OfflineControllerTests.test_capture_config_uses_right_ctrl_without_automatic_capture) ... ok
+test_clean_display_recovery_preserves_guest_error (test_controller.OfflineControllerTests.test_clean_display_recovery_preserves_guest_error) ... ok
+test_clean_exit_during_shutdown_request_is_not_failure (test_controller.OfflineControllerTests.test_clean_exit_during_shutdown_request_is_not_failure) ... ok
+test_controller_reconciliation_preserves_present_assignments (test_controller.OfflineControllerTests.test_controller_reconciliation_preserves_present_assignments) ... ok
+test_disabled_gaming_refuses_before_setup_or_display_changes (test_controller.OfflineControllerTests.test_disabled_gaming_refuses_before_setup_or_display_changes) ... ok
+test_disconnected_controller_is_removed_before_slot_reuse (test_controller.OfflineControllerTests.test_disconnected_controller_is_removed_before_slot_reuse) ... ok
+test_display_failure_cannot_be_overwritten_by_cuda_success (test_controller.OfflineControllerTests.test_display_failure_cannot_be_overwritten_by_cuda_success) ... ok
+test_display_failure_status_survives_controller_exit (test_controller.OfflineControllerTests.test_display_failure_status_survives_controller_exit) ... ERROR
+test_enable_auto_does_not_duplicate_existing_device (test_controller.OfflineControllerTests.test_enable_auto_does_not_duplicate_existing_device) ... ok
+test_enable_auto_has_no_stale_address_constraint (test_controller.OfflineControllerTests.test_enable_auto_has_no_stale_address_constraint) ... ok
+test_failed_guest_status_remains_visible (test_controller.OfflineControllerTests.test_failed_guest_status_remains_visible) ... ERROR
+test_failed_pre_vm_restore_remains_persistent_through_run_cleanup (test_controller.OfflineControllerTests.test_failed_pre_vm_restore_remains_persistent_through_run_cleanup) ... ok
+test_gaming_run_holds_sleep_guard_until_run_returns (test_controller.OfflineControllerTests.test_gaming_run_holds_sleep_guard_until_run_returns) ... ok
+test_gaming_viewer_uses_existing_spice_audio_not_failed_usb_audio (test_controller.OfflineControllerTests.test_gaming_viewer_uses_existing_spice_audio_not_failed_usb_audio) ... ok
+test_grouped_or_truncated_owner_list_is_never_exempt (test_controller.OfflineControllerTests.test_grouped_or_truncated_owner_list_is_never_exempt) ... ok
+test_handoff_failure_restored_successfully_clears_durable_pending_flag (test_controller.OfflineControllerTests.test_handoff_failure_restored_successfully_clears_durable_pending_flag) ... ok
+test_light_run_does_not_acquire_sleep_guard (test_controller.OfflineControllerTests.test_light_run_does_not_acquire_sleep_guard) ... ok
+test_missing_calculator_never_sends_attach (test_controller.OfflineControllerTests.test_missing_calculator_never_sends_attach) ... ok
+test_niri_recovery_restores_detached_include_without_stale_snapshot (test_controller.OfflineControllerTests.test_niri_recovery_restores_detached_include_without_stale_snapshot) ... ok
+test_niri_releases_gpu_even_without_an_external_output (test_controller.OfflineControllerTests.test_niri_releases_gpu_even_without_an_external_output) ... ok
+test_no_connected_controller_never_attaches (test_controller.OfflineControllerTests.test_no_connected_controller_never_attaches) ... ok
+test_only_actual_logind_and_pid1_duplicates_are_allowed_before_detach (test_controller.OfflineControllerTests.test_only_actual_logind_and_pid1_duplicates_are_allowed_before_detach) ... ok
+test_only_exact_compositor_pid_is_exempt_from_display_preflight (test_controller.OfflineControllerTests.test_only_exact_compositor_pid_is_exempt_from_display_preflight) ... ok
+test_replaced_session_is_rejected_even_without_hdmi_detach (test_controller.OfflineControllerTests.test_replaced_session_is_rejected_even_without_hdmi_detach) ... ok
+test_returning_gpu_reports_live_transition_without_control_socket (test_controller.OfflineControllerTests.test_returning_gpu_reports_live_transition_without_control_socket) ... ERROR
+test_reused_pid_cannot_validate_old_controller (test_controller.OfflineControllerTests.test_reused_pid_cannot_validate_old_controller) ... ERROR
+test_same_session_without_detach_does_not_apply_layout (test_controller.OfflineControllerTests.test_same_session_without_detach_does_not_apply_layout) ... ok
+test_shutdown_does_not_contact_already_stopped_guest (test_controller.OfflineControllerTests.test_shutdown_does_not_contact_already_stopped_guest) ... ok
+test_shutdown_request_error_keeps_live_guest_failure_visible (test_controller.OfflineControllerTests.test_shutdown_request_error_keeps_live_guest_failure_visible) ... ok
+test_shutdown_request_sent_once_to_live_guest (test_controller.OfflineControllerTests.test_shutdown_request_sent_once_to_live_guest) ... ok
+test_small_memlock_refuses_before_any_handoff (test_controller.OfflineControllerTests.test_small_memlock_refuses_before_any_handoff) ... ok
+test_stale_running_status_is_not_claimed_live (test_controller.OfflineControllerTests.test_stale_running_status_is_not_claimed_live) ... ERROR
+test_stale_socket_console_explains_stopped_guest (test_controller.OfflineControllerTests.test_stale_socket_console_explains_stopped_guest) ... ERROR
+test_status_works_after_socket_removed (test_controller.OfflineControllerTests.test_status_works_after_socket_removed) ... ERROR
+test_two_controllers_attach_to_distinct_current_addresses (test_controller.OfflineControllerTests.test_two_controllers_attach_to_distinct_current_addresses) ... ok
+test_xwayland_is_not_exempt_from_gpu_ownership (test_controller.OfflineControllerTests.test_xwayland_is_not_exempt_from_gpu_ownership) ... ok
+test_active_output_is_reported_without_mutation (test_gpu_display.PassiveDisplayTests.test_active_output_is_reported_without_mutation) ... ok
+test_connected_but_disabled_is_not_active (test_gpu_display.PassiveDisplayTests.test_connected_but_disabled_is_not_active) ... ok
+test_disabled_prepare_refuses_before_device_or_owner_operations (test_gpu_display.PassiveDisplayTests.test_disabled_prepare_refuses_before_device_or_owner_operations) ... ok
+test_disconnected_output_is_not_active (test_gpu_display.PassiveDisplayTests.test_disconnected_output_is_not_active) ... ok
+test_missing_display_device_fails_even_with_connectors (test_gpu_display.PassiveDisplayTests.test_missing_display_device_fails_even_with_connectors) ... ok
+test_missing_drm_resources_are_not_probed (test_gpu_display.PassiveDisplayTests.test_missing_drm_resources_are_not_probed) ... ok
+test_registered_display_device_passes_without_waking_gpu (test_gpu_display.PassiveDisplayTests.test_registered_display_device_passes_without_waking_gpu) ... ok
+test_same_guest_requires_every_identity_field (test_guest_sync.GuestSyncTests.test_same_guest_requires_every_identity_field) ... ok
+test_stale_controller_refuses_before_agent_request (test_guest_sync.GuestSyncTests.test_stale_controller_refuses_before_agent_request) ... ok
+test_stopped_guest_never_launches_or_provisions (test_guest_sync.GuestSyncTests.test_stopped_guest_never_launches_or_provisions) ... ok
+test_ambiguous_mode_refused (test_host_display.DisplayConfigurationTests.test_ambiguous_mode_refused) ... ok
+test_hdmi_detach_retains_internal_and_promotes_primary (test_host_display.DisplayConfigurationTests.test_hdmi_detach_retains_internal_and_promotes_primary) ... ok
+test_hdmi_unplug_retains_valid_internal_layout (test_host_display.DisplayConfigurationTests.test_hdmi_unplug_retains_valid_internal_layout) ... ok
+test_mirrored_internal_survives (test_host_display.DisplayConfigurationTests.test_mirrored_internal_survives) ... ok
+test_never_disables_all_displays (test_host_display.DisplayConfigurationTests.test_never_disables_all_displays) ... ok
+test_preserves_color_range_and_supported_underscan (test_host_display.DisplayConfigurationTests.test_preserves_color_range_and_supported_underscan) ... ok
+test_restore_cannot_cross_gnome_session_restart (test_host_display.DisplayConfigurationTests.test_restore_cannot_cross_gnome_session_restart) ... ok
+test_restore_cannot_cross_reused_owner_and_serial (test_host_display.DisplayConfigurationTests.test_restore_cannot_cross_reused_owner_and_serial) ... ok
+test_restore_of_current_layout_does_not_apply_again (test_host_display.DisplayConfigurationTests.test_restore_of_current_layout_does_not_apply_again) ... ok
+test_restore_preserves_primary_positions_and_modes (test_host_display.DisplayConfigurationTests.test_restore_preserves_primary_positions_and_modes) ... ok
+test_restore_refuses_missing_session_identity (test_host_display.DisplayConfigurationTests.test_restore_refuses_missing_session_identity) ... ok
+test_rotation_and_scale_retained (test_host_display.DisplayConfigurationTests.test_rotation_and_scale_retained) ... ok
+test_snapshot_is_not_modified (test_host_display.DisplayConfigurationTests.test_snapshot_is_not_modified) ... ok
+test_unplug_exception_does_not_accept_missing_internal_panel (test_host_display.DisplayConfigurationTests.test_unplug_exception_does_not_accept_missing_internal_panel) ... ok
+test_unsupported_layout_mode_not_sent (test_host_display.DisplayConfigurationTests.test_unsupported_layout_mode_not_sent) ... ok
+test_candidate_validation_failure_cleans_files_without_changing_live_include (test_niri_host.NiriHostTests.test_candidate_validation_failure_cleans_files_without_changing_live_include) ... ok
+test_candidate_validation_parses_full_config_and_cleans_up (test_niri_host.NiriHostTests.test_candidate_validation_parses_full_config_and_cleans_up) ... ok
+test_detach_updates_only_the_watched_include (test_niri_host.NiriHostTests.test_detach_updates_only_the_watched_include) ... ok
+test_disabled_or_non_intel_internal_output_is_not_sufficient (test_niri_host.NiriHostTests.test_disabled_or_non_intel_internal_output_is_not_sufficient) ... ok
+test_legacy_empty_runtime_file_is_normalized (test_niri_host.NiriHostTests.test_legacy_empty_runtime_file_is_normalized) ... ok
+test_missing_output_include_refuses_niri_identity (test_niri_host.NiriHostTests.test_missing_output_include_refuses_niri_identity) ... ok
+test_output_request_refuses_another_compositors_socket (test_niri_host.NiriHostTests.test_output_request_refuses_another_compositors_socket) ... ok
+test_output_request_uses_socket_bound_to_verified_process (test_niri_host.NiriHostTests.test_output_request_uses_socket_bound_to_verified_process) ... ok
+test_rejected_config_does_not_change_the_watched_include (test_niri_host.NiriHostTests.test_rejected_config_does_not_change_the_watched_include) ... ok
+test_restore_accepts_only_exact_internal_output_state (test_niri_host.NiriHostTests.test_restore_accepts_only_exact_internal_output_state) ... ok
+test_restore_does_not_require_unplugged_hdmi (test_niri_host.NiriHostTests.test_restore_does_not_require_unplugged_hdmi) ... ok
+test_stale_niri_session_cannot_be_reused (test_niri_host.NiriHostTests.test_stale_niri_session_cannot_be_reused) ... ok
+test_two_release_restore_cycles_starting_with_absent_include (test_niri_host.NiriHostTests.test_two_release_restore_cycles_starting_with_absent_include) ... ok
+test_unknown_runtime_state_is_never_overwritten (test_niri_host.NiriHostTests.test_unknown_runtime_state_is_never_overwritten) ... ok
+test_both_opt_ins_are_required_before_handoff (test_qualification.QualificationTests.test_both_opt_ins_are_required_before_handoff) ... ok
+test_busy_after_detach_times_out_and_restores (test_qualification.QualificationTests.test_busy_after_detach_times_out_and_restores) ... ok
+test_busy_application_prevents_handoff (test_qualification.QualificationTests.test_busy_application_prevents_handoff) ... ok
+test_changed_session_after_restore_cannot_be_reported_as_success (test_qualification.QualificationTests.test_changed_session_after_restore_cannot_be_reported_as_success) ... ok
+test_display_and_driver_cleanup_failures_preserve_both_errors (test_qualification.QualificationTests.test_display_and_driver_cleanup_failures_preserve_both_errors) ... ok
+test_external_vm_prevents_handoff (test_qualification.QualificationTests.test_external_vm_prevents_handoff) ... ok
+test_failed_restoration_retains_snapshot_and_blocks_retry (test_qualification.QualificationTests.test_failed_restoration_retains_snapshot_and_blocks_retry) ... ok
+test_gaming_rechecks_recovery_after_acquiring_installation_lock (test_qualification.QualificationTests.test_gaming_rechecks_recovery_after_acquiring_installation_lock) ... ok
+test_gaming_refuses_leftover_pending_qualification_before_handoff (test_qualification.QualificationTests.test_gaming_refuses_leftover_pending_qualification_before_handoff) ... ok
+test_guest_assets_are_not_required_for_compositor_qualification (test_qualification.QualificationTests.test_guest_assets_are_not_required_for_compositor_qualification) ... ok
+test_inspector_timeout_after_detach_restores (test_qualification.QualificationTests.test_inspector_timeout_after_detach_restores) ... ok
+test_installation_lock_excludes_concurrent_guest_use (test_qualification.QualificationTests.test_installation_lock_excludes_concurrent_guest_use) ... ok
+test_interrupts_during_detach_restore_before_exiting (test_qualification.QualificationTests.test_interrupts_during_detach_restore_before_exiting) ... ok
+test_light_rechecks_recovery_after_acquiring_installation_lock (test_qualification.QualificationTests.test_light_rechecks_recovery_after_acquiring_installation_lock) ... ok
+test_light_refuses_unrecovered_qualification_and_preserves_evidence (test_qualification.QualificationTests.test_light_refuses_unrecovered_qualification_and_preserves_evidence) ... ok
+test_other_compositor_is_refused (test_qualification.QualificationTests.test_other_compositor_is_refused) ... ok
+test_partial_detach_failure_still_restores_original_display (test_qualification.QualificationTests.test_partial_detach_failure_still_restores_original_display) ... ok
+test_pinned_compositor_guard_failure_prevents_mutation (test_qualification.QualificationTests.test_pinned_compositor_guard_failure_prevents_mutation) ... ok
+test_previous_failure_or_interruption_evidence_is_not_overwritten (test_qualification.QualificationTests.test_previous_failure_or_interruption_evidence_is_not_overwritten) ... ok
+test_qualification_dispatch_holds_sleep_inhibitor_and_never_launches_vm (test_qualification.QualificationTests.test_qualification_dispatch_holds_sleep_inhibitor_and_never_launches_vm) ... ok
+test_success_releases_then_restores_without_guest_or_gpu_transfer (test_qualification.QualificationTests.test_success_releases_then_restores_without_guest_or_gpu_transfer) ... ok
+test_unexpected_driver_after_restore_is_a_persistent_gpu_failure (test_qualification.QualificationTests.test_unexpected_driver_after_restore_is_a_persistent_gpu_failure) ... ok
+test_wrong_initial_driver_prevents_mutation (test_qualification.QualificationTests.test_wrong_initial_driver_prevents_mutation) ... ok
+test_denied_inhibitor_prevents_handoff (test_sleep_guard.SleepGuardTests.test_denied_inhibitor_prevents_handoff) ... ok
+test_lock_lives_through_cleanup_and_closes_on_failure (test_sleep_guard.SleepGuardTests.test_lock_lives_through_cleanup_and_closes_on_failure) ... ok
+test_pending_sleep_prevents_handoff (test_sleep_guard.SleepGuardTests.test_pending_sleep_prevents_handoff) ... ok
+
+======================================================================
+ERROR: test_display_failure_status_survives_controller_exit (test_controller.OfflineControllerTests.test_display_failure_status_survives_controller_exit)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/256542addc37/revision2/work/nixos/modules/precision-windows/tests/test_controller.py", line 347, in test_display_failure_status_survives_controller_exit
+    self.function('status')
+  File "/workspace/scratch/256542addc37/revision2/work/nixos/modules/precision-windows/controller.py", line 565, in command
+    with socket.socket(socket.AF_UNIX) as connection:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py", line 233, in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_failed_guest_status_remains_visible (test_controller.OfflineControllerTests.test_failed_guest_status_remains_visible)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/256542addc37/revision2/work/nixos/modules/precision-windows/tests/test_controller.py", line 105, in test_failed_guest_status_remains_visible
+    self.function('status')
+  File "/workspace/scratch/256542addc37/revision2/work/nixos/modules/precision-windows/controller.py", line 565, in command
+    with socket.socket(socket.AF_UNIX) as connection:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py", line 233, in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_returning_gpu_reports_live_transition_without_control_socket (test_controller.OfflineControllerTests.test_returning_gpu_reports_live_transition_without_control_socket)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/256542addc37/revision2/work/nixos/modules/precision-windows/tests/test_controller.py", line 113, in test_returning_gpu_reports_live_transition_without_control_socket
+    self.function('status')
+  File "/workspace/scratch/256542addc37/revision2/work/nixos/modules/precision-windows/controller.py", line 565, in command
+    with socket.socket(socket.AF_UNIX) as connection:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py", line 233, in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_reused_pid_cannot_validate_old_controller (test_controller.OfflineControllerTests.test_reused_pid_cannot_validate_old_controller)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/256542addc37/revision2/work/nixos/modules/precision-windows/tests/test_controller.py", line 121, in test_reused_pid_cannot_validate_old_controller
+    self.function('status')
+  File "/workspace/scratch/256542addc37/revision2/work/nixos/modules/precision-windows/controller.py", line 565, in command
+    with socket.socket(socket.AF_UNIX) as connection:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py", line 233, in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_stale_running_status_is_not_claimed_live (test_controller.OfflineControllerTests.test_stale_running_status_is_not_claimed_live)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/256542addc37/revision2/work/nixos/modules/precision-windows/tests/test_controller.py", line 86, in test_stale_running_status_is_not_claimed_live
+    self.function('status')
+  File "/workspace/scratch/256542addc37/revision2/work/nixos/modules/precision-windows/controller.py", line 565, in command
+    with socket.socket(socket.AF_UNIX) as connection:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py", line 233, in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_stale_socket_console_explains_stopped_guest (test_controller.OfflineControllerTests.test_stale_socket_console_explains_stopped_guest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/256542addc37/revision2/work/nixos/modules/precision-windows/tests/test_controller.py", line 70, in test_stale_socket_console_explains_stopped_guest
+    with socket.socket(socket.AF_UNIX) as stale:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py", line 233, in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+PermissionError: [Errno 1] Operation not permitted
+
+======================================================================
+ERROR: test_status_works_after_socket_removed (test_controller.OfflineControllerTests.test_status_works_after_socket_removed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/256542addc37/revision2/work/nixos/modules/precision-windows/tests/test_controller.py", line 79, in test_status_works_after_socket_removed
+    self.function('status')
+  File "/workspace/scratch/256542addc37/revision2/work/nixos/modules/precision-windows/controller.py", line 565, in command
+    with socket.socket(socket.AF_UNIX) as connection:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py", line 233, in __init__
+    _socket.socket.__init__(self, family, type, proto, fileno)
+PermissionError: [Errno 1] Operation not permitted
+
+----------------------------------------------------------------------
+Ran 122 tests in 0.493s
+
+FAILED (errors=7)

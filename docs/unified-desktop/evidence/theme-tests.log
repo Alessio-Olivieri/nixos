@@ -1,0 +1,31 @@
+test_absent_battery_never_invokes_privileged_tool (test_control.NiriReplacementTests.test_absent_battery_never_invokes_privileged_tool) ... ok
+test_actual_qrencode_pyzbar_roundtrip_and_multiple_symbols (test_control.NiriReplacementTests.test_actual_qrencode_pyzbar_roundtrip_and_multiple_symbols) ... skipped 'qrencode and Pillow/PyZbar are required for this integration test'
+test_charge_threshold_order_and_invalid_intervals (test_control.NiriReplacementTests.test_charge_threshold_order_and_invalid_intervals) ... ok
+test_charging_readback_waits_for_actual_firmware_state (test_control.NiriReplacementTests.test_charging_readback_waits_for_actual_firmware_state) ... ok
+test_clipboard_uses_private_runtime_database (test_control.NiriReplacementTests.test_clipboard_uses_private_runtime_database) ... ok
+test_gnome_cannot_invoke_niri_workflow (test_control.NiriReplacementTests.test_gnome_cannot_invoke_niri_workflow) ... ok
+test_headset_write_pins_device_and_rechecks_capability (test_control.NiriReplacementTests.test_headset_write_pins_device_and_rechecks_capability) ... ok
+test_night_light_only_controls_its_own_unit (test_control.NiriReplacementTests.test_night_light_only_controls_its_own_unit) ... ok
+test_qr_scan_copies_whole_first_symbol_and_deletes_capture (test_control.NiriReplacementTests.test_qr_scan_copies_whole_first_symbol_and_deletes_capture) ... ok
+test_sensitive_clipboard_is_not_recorded (test_control.NiriReplacementTests.test_sensitive_clipboard_is_not_recorded) ... ok
+test_smbios_fallback_is_pinned_and_bounded (test_control.NiriReplacementTests.test_smbios_fallback_is_pinned_and_bounded) ... ok
+test_smbios_readback_uses_nixos_privilege_wrapper (test_control.NiriReplacementTests.test_smbios_readback_uses_nixos_privilege_wrapper) ... ok
+test_theme_schedule_handles_midnight_crossing_and_daytime_night (test_control.NiriReplacementTests.test_theme_schedule_handles_midnight_crossing_and_daytime_night) ... ok
+test_theme_uses_one_shared_helper (test_control.NiriReplacementTests.test_theme_uses_one_shared_helper) ... ok
+test_atomic_writes_do_not_touch_symlinked_parent (test_theme.ThemeMigrationTests.test_atomic_writes_do_not_touch_symlinked_parent) ... ok
+test_custom_css_preserved_even_with_our_marker (test_theme.ThemeMigrationTests.test_custom_css_preserved_even_with_our_marker) ... ok
+test_duplicate_theme_keys_cannot_override_new_appearance (test_theme.ThemeMigrationTests.test_duplicate_theme_keys_cannot_override_new_appearance) ... ok
+test_ini_symlink_is_never_followed (test_theme.ThemeMigrationTests.test_ini_symlink_is_never_followed) ... ok
+test_known_single_import_is_retired (test_theme.ThemeMigrationTests.test_known_single_import_is_retired) ... ok
+test_legacy_full_css_backed_up_without_global_libadwaita_injection (test_theme.ThemeMigrationTests.test_legacy_full_css_backed_up_without_global_libadwaita_injection) ... ok
+test_only_named_settings_change_and_repeated_switching_is_idempotent (test_theme.ThemeMigrationTests.test_only_named_settings_change_and_repeated_switching_is_idempotent) ... ok
+test_unknown_symlink_target_untouched (test_theme.ThemeMigrationTests.test_unknown_symlink_target_untouched) ... ok
+test_manual_override_survives_new_process_until_boundary (test_theme.ThemeScheduleTests.test_manual_override_survives_new_process_until_boundary) ... ok
+test_resume_catches_both_missed_transitions (test_theme.ThemeScheduleTests.test_resume_catches_both_missed_transitions) ... ok
+test_schedule_boundaries (test_theme.ThemeScheduleTests.test_schedule_boundaries) ... ok
+test_toggle_and_explicit_reset (test_theme.ThemeScheduleTests.test_toggle_and_explicit_reset) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 0.027s
+
+OK (skipped=1)

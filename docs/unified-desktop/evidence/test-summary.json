@@ -1,0 +1,59 @@
+[
+  {
+    "suite": "migration-python312",
+    "total": 32,
+    "passed": 32,
+    "skipped": 0,
+    "blocked": 0,
+    "log": "migration-tests-python312.log"
+  },
+  {
+    "suite": "migration-python313",
+    "total": 32,
+    "passed": 32,
+    "skipped": 0,
+    "blocked": 0,
+    "log": "migration-tests-python313.log"
+  },
+  {
+    "suite": "theme",
+    "total": 26,
+    "passed": 25,
+    "skipped": 1,
+    "blocked": 0,
+    "log": "theme-tests.log"
+  },
+  {
+    "suite": "obsidian",
+    "total": 3,
+    "passed": 3,
+    "skipped": 0,
+    "blocked": 0,
+    "log": "obsidian-tests.log"
+  },
+  {
+    "suite": "desktop",
+    "total": 9,
+    "passed": 9,
+    "skipped": 0,
+    "blocked": 0,
+    "log": "desktop-tests.log"
+  },
+  {
+    "suite": "gpu-indicator",
+    "total": 17,
+    "passed": 17,
+    "skipped": 0,
+    "blocked": 0,
+    "log": "gpu-indicator-tests.log"
+  },
+  {
+    "suite": "windows",
+    "total": 122,
+    "passed": 115,
+    "skipped": 0,
+    "blocked": 7,
+    "log": "windows-tests.log",
+    "reason": "Existing AF_UNIX test sockets are restricted by the execution environment."
+  }
+]

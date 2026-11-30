@@ -1,0 +1,16 @@
+this derivation will be built:
+  /nix/store/83iasv58sp6hva52p5drv4h9payg4nxb-vscode-vscodium-priority-check.drv
+building '/nix/store/83iasv58sp6hva52p5drv4h9payg4nxb-vscode-vscodium-priority-check.drv'...
+error: Cannot build '/nix/store/83iasv58sp6hva52p5drv4h9payg4nxb-vscode-vscodium-priority-check.drv'.
+       Reason: builder failed with exit code 25.
+       Output paths:
+         /nix/store/1rjyapx19ph7b3zfi4l92d3m9i0cya1i-vscode-vscodium-priority-check
+       Last 6 log lines:
+       > structuredAttrs is enabled
+       > pkgs.buildEnv error: two given paths contain a conflicting subpath:
+       >   `/nix/store/nvywd6hvh7f3b3ld0y0i3ny64qnc5nzv-vscodium-1.116.02821/lib/vscode/resources.pak' and
+       >   `/nix/store/kin0nc2qx80844y2y1frxvp7flqrwg67-vscode-1.119.0/lib/vscode/resources.pak'
+       > hint: this may be caused by two different versions of the same package in buildEnv's `paths` parameter
+       > hint: `pkgs.nix-diff` can be used to compare derivations
+       For full logs, run:
+         nix log /nix/store/83iasv58sp6hva52p5drv4h9payg4nxb-vscode-vscodium-priority-check.drv

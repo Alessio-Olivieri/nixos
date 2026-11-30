@@ -1,0 +1,15 @@
+test_dim_restore_round_trip_never_brightens_an_already_dim_display (test_desktop.BacklightTests.test_dim_restore_round_trip_never_brightens_an_already_dim_display) ... ok
+test_partial_dim_failure_retains_recovery_state (test_desktop.BacklightTests.test_partial_dim_failure_retains_recovery_state) ... ok
+test_resume_preserves_manual_brightness_change (test_desktop.BacklightTests.test_resume_preserves_manual_brightness_change) ... ok
+test_saved_state_cannot_target_an_unenumerated_device (test_desktop.BacklightTests.test_saved_state_cannot_target_an_unenumerated_device) ... ok
+test_gnome_invocation_does_not_start_trial_services (test_desktop.TrialDesktopTests.test_gnome_invocation_does_not_start_trial_services) ... niri-trial-desktop: run this command inside the Niri trial session.
+ok
+test_gpu_stale_state_and_escaped_tooltip (test_desktop.TrialDesktopTests.test_gpu_stale_state_and_escaped_tooltip) ... ok
+test_lock_failure_prevents_manual_sleep (test_desktop.TrialDesktopTests.test_lock_failure_prevents_manual_sleep) ... ok
+test_manual_hibernation_waits_for_lock_and_preserves_inhibitors (test_desktop.TrialDesktopTests.test_manual_hibernation_waits_for_lock_and_preserves_inhibitors) ... ok
+test_on_ac_or_unknown_power_no_idle_hibernate (test_desktop.TrialDesktopTests.test_on_ac_or_unknown_power_no_idle_hibernate) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.006s
+
+OK

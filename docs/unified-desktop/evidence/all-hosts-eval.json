@@ -1,0 +1,123 @@
+{
+  "precision": {
+    "exit": 0,
+    "browser": "zen-beta",
+    "drv": "/nix/store/xbx0lni2pcmfa0k5kq2dw09s43p9vh2m-nixos-system-precision7560-egl-worker-niri-26.05.20260611.a037402.drv",
+    "firefoxNativeHosts": [
+      "/nix/store/d8fcnrvwksbq4jccd5fzb9mwamz8la96-ab-download-manager-1.11.0"
+    ],
+    "niri": "/nix/store/77wvj13nwfvmj5nvb8p3z6d4j0kzbq70-niri-26.04",
+    "specialisations": {},
+    "tags": [
+      "niri",
+      "egl-worker"
+    ],
+    "zen": true,
+    "zenNativeWriterDisabled": true
+  },
+  "precision-base": {
+    "exit": 0,
+    "browser": "zen-beta",
+    "drv": "/nix/store/lnz49x7rpjq8lafh4j2xl85pawgsy931-nixos-system-precision7560-niri-26.05.20260611.a037402.drv",
+    "firefoxNativeHosts": [
+      "/nix/store/d8fcnrvwksbq4jccd5fzb9mwamz8la96-ab-download-manager-1.11.0"
+    ],
+    "niri": "/nix/store/jy3q0bdvjzfc0958fvlbdzxh7v176q40-niri-26.04",
+    "specialisations": {},
+    "tags": [
+      "niri"
+    ],
+    "zen": true,
+    "zenNativeWriterDisabled": true
+  },
+  "nixos": {
+    "exit": 0,
+    "browser": "zen-beta",
+    "drv": "/nix/store/q80zr6kr95bfcqwyw8gfkbs8c36pwwxp-nixos-system-nixos-26.05.20260611.a037402.drv",
+    "firefoxNativeHosts": [
+      "/nix/store/d8fcnrvwksbq4jccd5fzb9mwamz8la96-ab-download-manager-1.11.0"
+    ],
+    "niri": "/nix/store/r0is8vgjv0gswvddgwmjvsanw65l2prh-niri-26.04",
+    "specialisations": {},
+    "tags": [],
+    "zen": true,
+    "zenNativeWriterDisabled": true
+  },
+  "msi-laptop": {
+    "exit": 0,
+    "browser": "zen-beta",
+    "drv": "/nix/store/hsdz3dl360qhif06mx2mvdcdh29c0n1g-nixos-system-msi-laptop-26.05.20260611.a037402.drv",
+    "firefoxNativeHosts": [
+      "/nix/store/d8fcnrvwksbq4jccd5fzb9mwamz8la96-ab-download-manager-1.11.0"
+    ],
+    "niri": "/nix/store/r0is8vgjv0gswvddgwmjvsanw65l2prh-niri-26.04",
+    "specialisations": {},
+    "tags": [],
+    "zen": true,
+    "zenNativeWriterDisabled": true
+  },
+  "asus-fa608up": {
+    "exit": 0,
+    "browser": "zen-beta",
+    "drv": "/nix/store/ih6lx8f0wl878j0wxilds9l1fk3w0605-nixos-system-asus-fa608up-26.05.20260611.a037402.drv",
+    "firefoxNativeHosts": [
+      "/nix/store/d8fcnrvwksbq4jccd5fzb9mwamz8la96-ab-download-manager-1.11.0"
+    ],
+    "niri": "/nix/store/r0is8vgjv0gswvddgwmjvsanw65l2prh-niri-26.04",
+    "specialisations": {},
+    "tags": [],
+    "zen": true,
+    "zenNativeWriterDisabled": true
+  },
+  "precision-egl-worker": {
+    "exit": 0,
+    "browser": "zen-beta",
+    "drv": "/nix/store/ad3ldjnm3d1wc543m746vcmyz2rynw50-nixos-system-precision7560-niri-26.05.20260611.a037402.drv",
+    "firefoxNativeHosts": [
+      "/nix/store/d8fcnrvwksbq4jccd5fzb9mwamz8la96-ab-download-manager-1.11.0"
+    ],
+    "niri": "/nix/store/jy3q0bdvjzfc0958fvlbdzxh7v176q40-niri-26.04",
+    "specialisations": {
+      "egl-worker": "/nix/store/10rdzajv9vlsv0395i724zjcq9h54s0z-nixos-system-precision7560-egl-worker-niri-26.05.20260611.a037402.drv"
+    },
+    "tags": [
+      "niri"
+    ],
+    "zen": true,
+    "zenNativeWriterDisabled": true
+  },
+  "precision-egl595": {
+    "exit": 0,
+    "browser": "zen-beta",
+    "drv": "/nix/store/bhmwwcnkxapckcrb7rlz3nscksmf0gw5-nixos-system-precision7560-niri-26.05.20260611.a037402.drv",
+    "firefoxNativeHosts": [
+      "/nix/store/d8fcnrvwksbq4jccd5fzb9mwamz8la96-ab-download-manager-1.11.0"
+    ],
+    "niri": "/nix/store/jy3q0bdvjzfc0958fvlbdzxh7v176q40-niri-26.04",
+    "specialisations": {
+      "egl595": "/nix/store/wgk01z4zl6n5c1i87i2h0pzr01blpyvf-nixos-system-precision7560-egl-595.99.02-niri-26.05.20260611.a037402.drv"
+    },
+    "tags": [
+      "niri"
+    ],
+    "zen": true,
+    "zenNativeWriterDisabled": true
+  },
+  "precision-egl620": {
+    "exit": 0,
+    "browser": "zen-beta",
+    "drv": "/nix/store/mdi7n065xgf1x8vrhx8jwbly02m88ra6-nixos-system-precision7560-niri-26.05.20260611.a037402.drv",
+    "firefoxNativeHosts": [
+      "/nix/store/d8fcnrvwksbq4jccd5fzb9mwamz8la96-ab-download-manager-1.11.0"
+    ],
+    "niri": "/nix/store/jy3q0bdvjzfc0958fvlbdzxh7v176q40-niri-26.04",
+    "specialisations": {
+      "egl620": "/nix/store/ls1vgzggpbh1yz3wfgf0i1rzkzx1scl1-nixos-system-precision7560-egl-620.73.04-niri-26.05.20260611.a037402.drv"
+    },
+    "tags": [
+      "niri"
+    ],
+    "zen": true,
+    "zenNativeWriterDisabled": true
+  }
+}

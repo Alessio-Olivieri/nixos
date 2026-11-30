@@ -1,0 +1,27 @@
+[
+  {
+    "suite": "theme",
+    "exit": 0,
+    "tail": "_untouched) ... ok\ntest_manual_override_survives_new_process_until_boundary (test_theme.ThemeScheduleTests.test_manual_override_survives_new_process_until_boundary) ... ok\ntest_resume_catches_both_missed_transitions (test_theme.ThemeScheduleTests.test_resume_catches_both_missed_transitions) ... ok\ntest_schedule_boundaries (test_theme.ThemeScheduleTests.test_schedule_boundaries) ... ok\ntest_toggle_and_explicit_reset (test_theme.ThemeScheduleTests.test_toggle_and_explicit_reset) ... ok\n\n----------------------------------------------------------------------\nRan 26 tests in 0.027s\n\nOK (skipped=1)\n"
+  },
+  {
+    "suite": "obsidian",
+    "exit": 0,
+    "tail": "test_bad_json_is_preserved (test_appearance.Appearance.test_bad_json_is_preserved) ... ok\ntest_initial_merge_preserves_custom_values_and_subsequent_changes (test_appearance.Appearance.test_initial_merge_preserves_custom_values_and_subsequent_changes) ... ok\ntest_running_application_is_never_modified (test_appearance.Appearance.test_running_application_is_never_modified) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.002s\n\nOK\n"
+  },
+  {
+    "suite": "desktop",
+    "exit": 0,
+    "tail": " (test_desktop.TrialDesktopTests.test_gpu_stale_state_and_escaped_tooltip) ... ok\ntest_lock_failure_prevents_manual_sleep (test_desktop.TrialDesktopTests.test_lock_failure_prevents_manual_sleep) ... ok\ntest_manual_hibernation_waits_for_lock_and_preserves_inhibitors (test_desktop.TrialDesktopTests.test_manual_hibernation_waits_for_lock_and_preserves_inhibitors) ... ok\ntest_on_ac_or_unknown_power_no_idle_hibernate (test_desktop.TrialDesktopTests.test_on_ac_or_unknown_power_no_idle_hibernate) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.006s\n\nOK\n"
+  },
+  {
+    "suite": "gpu-indicator",
+    "exit": 0,
+    "tail": "ntime_does_not_imply_intel (test_collector.CollectorTests.test_unknown_runtime_does_not_imply_intel) ... ok\ntest_unreadable_processes_are_reported (test_collector.CollectorTests.test_unreadable_processes_are_reported) ... ok\ntest_vfio_diagnostic_is_not_a_running_vm (test_collector.CollectorTests.test_vfio_diagnostic_is_not_a_running_vm) ... ok\ntest_vfio_reserved_is_not_a_claim_that_windows_is_running (test_collector.CollectorTests.test_vfio_reserved_is_not_a_claim_that_windows_is_running) ... ok\n\n----------------------------------------------------------------------\nRan 17 tests in 0.010s\n\nOK\n"
+  },
+  {
+    "suite": "windows",
+    "exit": 1,
+    "tail": "emoved\n    self.function('status')\n  File \"/workspace/scratch/256542addc37/revision2/work/nixos/modules/precision-windows/controller.py\", line 565, in command\n    with socket.socket(socket.AF_UNIX) as connection:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py\", line 233, in __init__\n    _socket.socket.__init__(self, family, type, proto, fileno)\nPermissionError: [Errno 1] Operation not permitted\n\n----------------------------------------------------------------------\nRan 122 tests in 0.493s\n\nFAILED (errors=7)\n"
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "profile": "/nix/store/jzrrkqp10zq365l701561lnsfx4fxs4b-vscode-vscodium-priority-check",
+  "editors": {
+    "code": {
+      "package": "/nix/store/kin0nc2qx80844y2y1frxvp7flqrwg67-vscode-1.119.0",
+      "launcher": "/nix/store/kin0nc2qx80844y2y1frxvp7flqrwg67-vscode-1.119.0/bin/code",
+      "resource_path": "/nix/store/kin0nc2qx80844y2y1frxvp7flqrwg67-vscode-1.119.0/lib/vscode",
+      "data_folder": ".vscode",
+      "desktop_and_url_handler": "own package entries preserved",
+      "cli_version_exit": 0,
+      "cli_version": [
+        "1.119.0",
+        "8b640eef5a6c6089c029249d48efa5c99adf7d51",
+        "x64"
+      ],
+      "cli_stderr": "(node:11) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `code --trace-warnings ...` to show where the warning was created)\n(node:11) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `code --trace-warnings ...` to show where the warning was created)"
+    },
+    "codium": {
+      "package": "/nix/store/nvywd6hvh7f3b3ld0y0i3ny64qnc5nzv-vscodium-1.116.02821",
+      "launcher": "/nix/store/nvywd6hvh7f3b3ld0y0i3ny64qnc5nzv-vscodium-1.116.02821/bin/codium",
+      "resource_path": "/nix/store/nvywd6hvh7f3b3ld0y0i3ny64qnc5nzv-vscodium-1.116.02821/lib/vscode",
+      "data_folder": ".vscode-oss",
+      "desktop_and_url_handler": "own package entries preserved",
+      "cli_version_exit": 0,
+      "cli_version": [
+        "1.116.02821",
+        "221e0a382c0be3a673a4e4cab0601344a0b3de3a",
+        "x64"
+      ],
+      "cli_stderr": "(node:29) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `codium --trace-warnings ...` to show where the warning was created)\n(node:29) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.\n(Use `codium --trace-warnings ...` to show where the warning was created)"
+    }
+  },
+  "profile_locale_selection": "/nix/store/kin0nc2qx80844y2y1frxvp7flqrwg67-vscode-1.119.0/lib/vscode/locales/zh-CN.pak",
+  "unrelated_collision_checks": "pkgs.buildEnv ignoreCollisions remains false",
+  "graphical_sessions_tested": false
+}

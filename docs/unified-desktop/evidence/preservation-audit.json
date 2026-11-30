@@ -1,0 +1,819 @@
+{
+  "schema": 1,
+  "auditDate": "2026-11-30",
+  "scope": "Read-only source preservation audit of archive3 baseline against V2 theme/browser working tree; no physical testing or activation",
+  "sourceArchive": "nixos-config(3).zip",
+  "previousBaselineManifest": "previous/unified-catppuccin-zen/evidence/baseline-manifest.json",
+  "currentBaselineManifest": "validation/baseline-manifest.json",
+  "physicalValidation": {
+    "source": "User update in the V2 request; supplied baseline documentation separately records earlier physical checkpoints",
+    "reportedProgress": "Passed all checks up to the Windows Gaming, Looking Glass, GPU release and Linux GPU reinitialization stage",
+    "namedStageCompletion": "Not assumed from the wording of the latest update",
+    "agentPerformed": false,
+    "qualification": "Preserving source does not prove that a newly built package or an already-running graphical session satisfies the existing qualification guards"
+  },
+  "baselineComparison": {
+    "previousFileCount": 286,
+    "currentFileCount": 286,
+    "added": [],
+    "removed": [],
+    "changed": [
+      {
+        "path": "README.md",
+        "previous": {
+          "path": "README.md",
+          "size": 1815,
+          "sha256": "b7f9f3396a61c7ea27a5071f90862c647b5ae5e003745c394cad6e888ad3290e",
+          "mode": 420
+        },
+        "current": {
+          "path": "README.md",
+          "size": 3029,
+          "mode": 420,
+          "sha256": "27ac89994cb9bd9d3e5f00c7bc88cbabf2445f7f1918f05ff3a66328947365a7"
+        }
+      },
+      {
+        "path": "WINDOWS-GUIDE.md",
+        "previous": {
+          "path": "WINDOWS-GUIDE.md",
+          "size": 13636,
+          "sha256": "831b613e00a9a2d59686cf3641d17f0da90411786886f02fd3dc592995366463",
+          "mode": 420
+        },
+        "current": {
+          "path": "WINDOWS-GUIDE.md",
+          "size": 14299,
+          "mode": 420,
+          "sha256": "9c2e757f741da4199399286c4b2fdf3d89ee9e0d6f532c3a824518e0b4ad43d2"
+        }
+      },
+      {
+        "path": "docs/README.md",
+        "previous": {
+          "path": "docs/README.md",
+          "size": 2271,
+          "sha256": "b4681a8bcae7d18697bcc4d649f9524f1cce38670eec4caf8a1aaf8a7058b3b3",
+          "mode": 420
+        },
+        "current": {
+          "path": "docs/README.md",
+          "size": 2319,
+          "mode": 420,
+          "sha256": "4a7a76f12b62795e6d5fc3dd0c12119291a6d09d25ea861505f1d0d0c5a0774c"
+        }
+      },
+      {
+        "path": "docs/niri/EGL-WORKER.md",
+        "previous": {
+          "path": "docs/niri/EGL-WORKER.md",
+          "size": 12733,
+          "sha256": "18b7e7cd700c707e6704ea0a713d4e2fcbfce6fff12209da8784d5eb40be7167",
+          "mode": 420
+        },
+        "current": {
+          "path": "docs/niri/EGL-WORKER.md",
+          "size": 14204,
+          "mode": 420,
+          "sha256": "ee8b1e7df12badf4f7a507a49b3b3bc5531f374bd40496775d1fc966b27634aa"
+        }
+      },
+      {
+        "path": "docs/niri/PARITY.md",
+        "previous": {
+          "path": "docs/niri/PARITY.md",
+          "size": 12710,
+          "sha256": "fb6db8d7928dd0d5481fc13c0909c8c813bc235ed63bea0eedfc7f0c2977abfe",
+          "mode": 420
+        },
+        "current": {
+          "path": "docs/niri/PARITY.md",
+          "size": 12880,
+          "mode": 420,
+          "sha256": "ec3483b854c2f5a2a3fe54a0bc69a9ed4d98d3706038738d9b8cfa983f7876c8"
+        }
+      },
+      {
+        "path": "docs/niri/PLAN.md",
+        "previous": {
+          "path": "docs/niri/PLAN.md",
+          "size": 7421,
+          "sha256": "28a1a7b833cad801327b6361eba813acdd2582b83fe0ec709d781f9f5e006c1b",
+          "mode": 420
+        },
+        "current": {
+          "path": "docs/niri/PLAN.md",
+          "size": 7742,
+          "mode": 420,
+          "sha256": "067c4c17cbac60332c55172af6e91c1bf051be229346c0cc0995f046093164c5"
+        }
+      },
+      {
+        "path": "docs/niri/STATUS.md",
+        "previous": {
+          "path": "docs/niri/STATUS.md",
+          "size": 16901,
+          "sha256": "8ff24f669c855c997c13a253d12a8d922098733ae40818d01a9bf02dc3d7f0c8",
+          "mode": 420
+        },
+        "current": {
+          "path": "docs/niri/STATUS.md",
+          "size": 18284,
+          "mode": 420,
+          "sha256": "60ea8a4067b723b78af8dfebe340e61f1c95f95fdc11c31e3b6fc24049e2baad"
+        }
+      },
+      {
+        "path": "docs/niri/VALIDATION.md",
+        "previous": {
+          "path": "docs/niri/VALIDATION.md",
+          "size": 25506,
+          "sha256": "0e6d04849f4e5e3f2eeef4d9369959eca90432cd0dc14c4e8c08c7c53d9bafd6",
+          "mode": 420
+        },
+        "current": {
+          "path": "docs/niri/VALIDATION.md",
+          "size": 27873,
+          "mode": 420,
+          "sha256": "2997af09f0405b85fc8dc4878f7aa55ee7cf1cea13f59eb6f3774398ab4a05c5"
+        }
+      },
+      {
+        "path": "flake.nix",
+        "previous": {
+          "path": "flake.nix",
+          "size": 8682,
+          "sha256": "d97986176c2bdcc0051c5ab3988767f4c1b9949540e0a26c496258592ae37365",
+          "mode": 420
+        },
+        "current": {
+          "path": "flake.nix",
+          "size": 9278,
+          "mode": 420,
+          "sha256": "1408eef8b91a5d09535a4b802407769866f6ec68f44c2fabf05b6ed4bfb75156"
+        }
+      },
+      {
+        "path": "maintenance/egl-worker-host.nix",
+        "previous": {
+          "path": "maintenance/egl-worker-host.nix",
+          "size": 293,
+          "sha256": "3e8719efc562a4ec19058177e76bf2ba8c699ae978278a9a6659c04664f6a756",
+          "mode": 420
+        },
+        "current": {
+          "path": "maintenance/egl-worker-host.nix",
+          "size": 365,
+          "mode": 420,
+          "sha256": "f883687745b44bad35a08725d09fb578e6dcdcbfe2c9f6871ee53f8cc04595bd"
+        }
+      }
+    ],
+    "summary": "Exactly ten existing files differ: eight documentation files, flake.nix and maintenance/egl-worker-host.nix. No baseline file was added or deleted."
+  },
+  "currentManifestVerifiedAgainstSource": true,
+  "flake": {
+    "onlyChangePinnedZenInput": true,
+    "outputsPreservedExactly": true,
+    "outputCount": 8,
+    "outputs": [
+      {
+        "name": "precision",
+        "role": "Daily Precision desktop; precision-base plus maintenance/egl-worker-host.nix directly; no specialisation selection needed"
+      },
+      {
+        "name": "precision-base",
+        "role": "Previous ordinary Precision desktop and shared hardware/application base; explicit Linux recovery target"
+      },
+      {
+        "name": "precision-egl-worker",
+        "role": "precision-base plus legacy egl-worker specialisation"
+      },
+      {
+        "name": "precision-egl595",
+        "role": "precision-base plus historical egl595 native-renderer driver-trial specialisation"
+      },
+      {
+        "name": "precision-egl620",
+        "role": "precision-base plus historical egl620 native-renderer driver-trial specialisation"
+      },
+      {
+        "name": "nixos",
+        "role": "VivoBook"
+      },
+      {
+        "name": "msi-laptop",
+        "role": "MSI laptop"
+      },
+      {
+        "name": "asus-fa608up",
+        "role": "ASUS FA608UP"
+      }
+    ],
+    "legacySpecialisations": [
+      "egl-worker",
+      "egl595",
+      "egl620"
+    ],
+    "historicalCandidatePackagesStillBasedOn": "precision-base"
+  },
+  "lock": {
+    "existingNonRootNodesUnchanged": true,
+    "existingRootInputsUnchanged": true,
+    "addedNodes": [
+      "zen-browser"
+    ],
+    "removedNodes": []
+  },
+  "protectedGroups": [
+    {
+      "name": "egl_worker_and_trials",
+      "fileCount": 31,
+      "allByteAndModeIdentical": true,
+      "files": [
+        {
+          "path": "maintenance/egl-count-fds.py",
+          "sha256": "f0a0afa6e43fcc2c73fb87bcfeb4fc70234b3c264e111dc9a49b3011f114d60b",
+          "mode": 420,
+          "size": 2477
+        },
+        {
+          "path": "maintenance/egl-driver-test.sh",
+          "sha256": "e2f32c4333c970e588e1067162cc502f44a65ce3deb82865452579ffb946dbd6",
+          "mode": 420,
+          "size": 2931
+        },
+        {
+          "path": "maintenance/egl-driver-trial.nix",
+          "sha256": "d0bbb000a69e236c22b3013e7abd9ee71ae6ece316a08826136e4898023a9656",
+          "mode": 420,
+          "size": 1074
+        },
+        {
+          "path": "maintenance/egl-hdmi-baseline/build.sh",
+          "sha256": "ca6c2d6f715b4c2a319e530f643423d469c568e40e2211156794290c4803f10b",
+          "mode": 420,
+          "size": 1372
+        },
+        {
+          "path": "maintenance/egl-hdmi-baseline/motion.c",
+          "sha256": "dc7f7691665f9153e2274c4189bd44dc428b91a54b79281cea28c8c33d66d3e5",
+          "mode": 420,
+          "size": 9467
+        },
+        {
+          "path": "maintenance/egl-hdmi-baseline/run.py",
+          "sha256": "49e3830facf1899d0de04225406ac9ab9805d65f3d97de4cac57907af7d8d5e1",
+          "mode": 420,
+          "size": 13116
+        },
+        {
+          "path": "maintenance/egl-output-worker/README.md",
+          "sha256": "3cc53923b1abbc331562212d39a0a093a70350ee34caa58e446405cfcba90253",
+          "mode": 420,
+          "size": 5605
+        },
+        {
+          "path": "maintenance/egl-output-worker/gpu.py",
+          "sha256": "53f4572ffbf402648e95ed83d6c39d7cc1459452e2b4bdda1b624ad675051106",
+          "mode": 420,
+          "size": 11837
+        },
+        {
+          "path": "maintenance/egl-output-worker/native.py",
+          "sha256": "a9ac24ff83d80f2b0e63a45329936af0cd2c1f0d5947e39bdf73554f1dde960c",
+          "mode": 420,
+          "size": 3779
+        },
+        {
+          "path": "maintenance/egl-output-worker/test_worker.py",
+          "sha256": "0606f75d08dd069c77d31b9e2f5ae41bafc1e948b2e805adb267677dbc2208b0",
+          "mode": 420,
+          "size": 17864
+        },
+        {
+          "path": "maintenance/egl-output-worker/wire.py",
+          "sha256": "ddfb42719cae745c58923b5a52cd0ee2283804223de195f7fe830502796eb780",
+          "mode": 420,
+          "size": 2724
+        },
+        {
+          "path": "maintenance/egl-output-worker/worker.py",
+          "sha256": "c16312d8b7a236319ef71328867d9a6e9eca3d862d9ae952b6d2dbb87448b59b",
+          "mode": 493,
+          "size": 4719
+        },
+        {
+          "path": "maintenance/egl-preflight-pause.patch",
+          "sha256": "65ab4e29b7d15537818eca43391cf89a267bf23ad4dc6ca1837a8e35a73dbbf4",
+          "mode": 420,
+          "size": 10839
+        },
+        {
+          "path": "maintenance/egl-restore-ack.patch",
+          "sha256": "2bece6da016481f5193c9f8d136ec258b8c022da8ecbd3a2dcc1d9de4b8f240f",
+          "mode": 420,
+          "size": 11638
+        },
+        {
+          "path": "maintenance/egl-restore-tests/niri-host-test-doubles.patch",
+          "sha256": "9ac65668d31d6cb153944fbfffd346190077971f2e8508287efba727f04a8698",
+          "mode": 420,
+          "size": 3449
+        },
+        {
+          "path": "maintenance/egl-restore-tests/test_restore_ack.py",
+          "sha256": "c0f5c6ea9ef1dc38b64a7d207e0d691bb0af00f25a10452496b15585dd2f1e70",
+          "mode": 420,
+          "size": 12065
+        },
+        {
+          "path": "maintenance/egl-restore-tests/test_worker_pause.py",
+          "sha256": "b498087b244a33db684c36fe83fae0471a4419200108f9b97213edf78915641c",
+          "mode": 420,
+          "size": 15164
+        },
+        {
+          "path": "maintenance/egl-worker-bridge.rs",
+          "sha256": "5524917b40b0efa64a36c01c746b2f5ce8b08e5c207a4580c1fd7b87b8db848c",
+          "mode": 420,
+          "size": 25725
+        },
+        {
+          "path": "maintenance/egl-worker-host.nix",
+          "sha256": "f883687745b44bad35a08725d09fb578e6dcdcbfe2c9f6871ee53f8cc04595bd",
+          "mode": 420,
+          "size": 365
+        },
+        {
+          "path": "maintenance/egl-worker-live-check.py",
+          "sha256": "8ef6faa9dad77dc2e1ebfc7c6d18e415c0982f6983b173f57a5de30da7d42821",
+          "mode": 420,
+          "size": 4734
+        },
+        {
+          "path": "maintenance/egl-worker-niri.nix",
+          "sha256": "88d4306cea97c81fc381cd116b515495297fb221df57b2796e8eb57b38508bd6",
+          "mode": 420,
+          "size": 2371
+        },
+        {
+          "path": "maintenance/egl-worker-niri.patch",
+          "sha256": "4065511cb27e690bc87709f4ed873e961bc328cba62a1244293e6f7f6998cd34",
+          "mode": 420,
+          "size": 15825
+        },
+        {
+          "path": "maintenance/egl-worker-pair-smoke.py",
+          "sha256": "49ff5e8dd8b339c00dda7eba1c1f8e5c561a47bf5783f52658818ca2f09f1056",
+          "mode": 420,
+          "size": 7274
+        },
+        {
+          "path": "maintenance/egl-worker-prototype/gpu.py",
+          "sha256": "73bac09e2707cf4ce5f9d24cbfd253d4d7e6056a69908e82b6e58b90a632b856",
+          "mode": 420,
+          "size": 14690
+        },
+        {
+          "path": "maintenance/egl-worker-prototype/run.py",
+          "sha256": "c5bbb2bcfda242cf6fe323635e9d9eb68bf7106967405fcbe93cb4d37aad01e5",
+          "mode": 420,
+          "size": 15234
+        },
+        {
+          "path": "maintenance/egl-worker-prototype/test_protocol.py",
+          "sha256": "7934b12e84d80050f9a29b275205579abfa1adc344b630f370435876491a10bd",
+          "mode": 420,
+          "size": 1517
+        },
+        {
+          "path": "maintenance/egl-worker-smithay.patch",
+          "sha256": "c1f82c18f505e9a3565d820568b3999cef06ad66ad022465acfb1ff0f0b14dc4",
+          "mode": 420,
+          "size": 10099
+        },
+        {
+          "path": "maintenance/egl_trial_result.py",
+          "sha256": "cbe145eeee3aaf0b8a3f2e91d62ee9db471a7fb5fab4a135e1de89f790d5b517",
+          "mode": 420,
+          "size": 3326
+        },
+        {
+          "path": "maintenance/probe-egl-release.py",
+          "sha256": "e5fbec6d158eade32635827df0f46512b1c234e31f41e385935fe02f9546a8d2",
+          "mode": 420,
+          "size": 3541
+        },
+        {
+          "path": "maintenance/test_egl_trial_result.py",
+          "sha256": "8d1f05b2021f88e35a2f0a0fc0f43c276daf03907b213678a466b166e85f40ad",
+          "mode": 420,
+          "size": 3057
+        },
+        {
+          "path": "maintenance/test_egl_worker_live_check.py",
+          "sha256": "af309032858596c553edd8432fea60f68d5b962f61eb5e16ff7ddaee0cd0f8d4",
+          "mode": 420,
+          "size": 1521
+        }
+      ]
+    },
+    {
+      "name": "windows_controller_and_looking_glass",
+      "fileCount": 31,
+      "allByteAndModeIdentical": true,
+      "files": [
+        {
+          "path": "modules/precision-windows/.gitignore",
+          "sha256": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
+          "mode": 420,
+          "size": 13
+        },
+        {
+          "path": "modules/precision-windows/compositor_guard.py",
+          "sha256": "1a4295c2953b71943d551a43c80bce44883e377e7963a6cdfab6d2bf1150a34e",
+          "mode": 420,
+          "size": 6268
+        },
+        {
+          "path": "modules/precision-windows/controller.py",
+          "sha256": "8a52e85d8b83747ad4f3cdad2da3372eddad91db4c319bc467765c43685176e8",
+          "mode": 420,
+          "size": 32001
+        },
+        {
+          "path": "modules/precision-windows/cuda_probe.py",
+          "sha256": "cf1f142d30428791620a2535ce36637c49158b495dae850d58ab735a592d2b57",
+          "mode": 420,
+          "size": 2496
+        },
+        {
+          "path": "modules/precision-windows/display-guard.js",
+          "sha256": "783837f8fc69b052e5c44ee0225fe1aa4225b65ff2585ecb783680cce5155d37",
+          "mode": 420,
+          "size": 2503
+        },
+        {
+          "path": "modules/precision-windows/gpu.py",
+          "sha256": "4d64e0d20ca8b3c431f4e1d4349b3929b3b498dc91be37286cf3eb38e9d1cd2f",
+          "mode": 420,
+          "size": 9263
+        },
+        {
+          "path": "modules/precision-windows/guest/install-display.ps1",
+          "sha256": "953cb1dcae2627930b950314f6849b112a6ac1121a3225df8d4e0d46571c6bf8",
+          "mode": 420,
+          "size": 29181
+        },
+        {
+          "path": "modules/precision-windows/guest/manifest.json",
+          "sha256": "eda7a0b4b12e85172c130f7f611a50170de75ce2c364a8b9fa5075d79de2a134",
+          "mode": 420,
+          "size": 1136
+        },
+        {
+          "path": "modules/precision-windows/guest/qga-runner.py",
+          "sha256": "3b836ea0e3bbbbb4fd8646ee372875517dffa371dd91e48bd0067a3599749877",
+          "mode": 420,
+          "size": 4663
+        },
+        {
+          "path": "modules/precision-windows/guest_sync.py",
+          "sha256": "e5d8041c4cb0d2e1569783e955261a3fc849a43094239effd4c8c5d6b649a316",
+          "mode": 420,
+          "size": 2255
+        },
+        {
+          "path": "modules/precision-windows/host-compositor.nix",
+          "sha256": "04b8bc8f971ba65ef4f1a76505fd45dfb2389fed16aa63b4119acd765681db65",
+          "mode": 420,
+          "size": 2069
+        },
+        {
+          "path": "modules/precision-windows/host-display-bridge.js",
+          "sha256": "ef7b56f60660e28bc5ee6571e5327aac945fcf2968cf463af7f6d6a4b1413e38",
+          "mode": 420,
+          "size": 3161
+        },
+        {
+          "path": "modules/precision-windows/host_display.py",
+          "sha256": "1c6c5d4008f15a49b37a85e3df91dbbacab9c476189bc83e99085207ce9b650a",
+          "mode": 420,
+          "size": 6888
+        },
+        {
+          "path": "modules/precision-windows/looking-glass-client.ini",
+          "sha256": "221c5fe9698546c51bb5e223883a530c7926f18d45432cf7e54b489b1ecccaca",
+          "mode": 420,
+          "size": 84
+        },
+        {
+          "path": "modules/precision-windows/looking-glass.nix",
+          "sha256": "2d40e7bd38c964e00b635fc1d194b0461c4375071a17d0dc9c3f8559237606cf",
+          "mode": 420,
+          "size": 739
+        },
+        {
+          "path": "modules/precision-windows/niri_host.py",
+          "sha256": "2dcc544abf57d0f75465a5ef6258f7caaa2cdbdf0386b1b1581e51f54c7f10f5",
+          "mode": 420,
+          "size": 9882
+        },
+        {
+          "path": "modules/precision-windows/package.nix",
+          "sha256": "600cfeda0fd6d22ad25ddb34cab9ea75c9f660912a468896375eed1d88298ee4",
+          "mode": 420,
+          "size": 5718
+        },
+        {
+          "path": "modules/precision-windows/qualification.py",
+          "sha256": "3caffb83ba7cf475b0827e4d4520147b024dd8ed560d7c34b70bb072c608628c",
+          "mode": 420,
+          "size": 9030
+        },
+        {
+          "path": "modules/precision-windows/sleep_guard.py",
+          "sha256": "3792a552c716189eb7852750d0f89e61755f76f4b60704d85c7058cf882dcdeb",
+          "mode": 420,
+          "size": 1189
+        },
+        {
+          "path": "modules/precision-windows/tests/niri_config_check.py",
+          "sha256": "df3b349e29108ad06020867700fbce21f41c1844e53d1bc2e691428f98618d01",
+          "mode": 420,
+          "size": 4640
+        },
+        {
+          "path": "modules/precision-windows/tests/test_compositor_guard.py",
+          "sha256": "422d785bd05246729d8c5e36cf28ca246dd4a521a02ae20af440d62666bf98c8",
+          "mode": 420,
+          "size": 7982
+        },
+        {
+          "path": "modules/precision-windows/tests/test_controller.py",
+          "sha256": "a2ca9f0290c07f2601420a7a6d2b59f2f4d98ff0fc764347a9967cf910538251",
+          "mode": 420,
+          "size": 20937
+        },
+        {
+          "path": "modules/precision-windows/tests/test_display_guard.js",
+          "sha256": "cf0caf627219d581b731b662276fda35ab64dcdcb6e29915b8ea0eb28bdb4e25",
+          "mode": 420,
+          "size": 3225
+        },
+        {
+          "path": "modules/precision-windows/tests/test_gpu_display.py",
+          "sha256": "f1dd2db14fa70198c6683307096f51474ff0d954d7ec314872ceac75076c5c1e",
+          "mode": 420,
+          "size": 2805
+        },
+        {
+          "path": "modules/precision-windows/tests/test_guest_sync.py",
+          "sha256": "1d8a4e748258ceb661ee167a94bce555022227eb278f5a6ff711f45c9956e09e",
+          "mode": 420,
+          "size": 2025
+        },
+        {
+          "path": "modules/precision-windows/tests/test_host_display.py",
+          "sha256": "891e520722cb69c3b50f8870d5b1c32daec72748f103cef4e6b9ca1bdb86cf60",
+          "mode": 420,
+          "size": 7123
+        },
+        {
+          "path": "modules/precision-windows/tests/test_niri_host.py",
+          "sha256": "cce964f90f1366d53e8f209440a381c362f894f0b4892d9cf72dee8659256d74",
+          "mode": 420,
+          "size": 10558
+        },
+        {
+          "path": "modules/precision-windows/tests/test_qualification.py",
+          "sha256": "2546ce16b3e198bd11f120a8769c91b34d2bd2fa7517a99ff12766cf55bf6e98",
+          "mode": 420,
+          "size": 23275
+        },
+        {
+          "path": "modules/precision-windows/tests/test_sleep_guard.py",
+          "sha256": "9b05c87d80e4752f79d6563299cb4bace92c97431ff7cf8d514ebc6418103ef7",
+          "mode": 420,
+          "size": 2331
+        },
+        {
+          "path": "precision-vfio.nix",
+          "sha256": "040458c30bc1b4fe352ee47373264ec2ca1247aa4a957c6eba0e430fb622c78e",
+          "mode": 420,
+          "size": 2759
+        },
+        {
+          "path": "precision-windows.nix",
+          "sha256": "4f39a07046b271c2020874c159c10ad3df73d1e01e02e645f62b3ec33f6a52ed",
+          "mode": 420,
+          "size": 5537
+        }
+      ]
+    },
+    {
+      "name": "hardware_and_gpu_policy",
+      "fileCount": 11,
+      "allByteAndModeIdentical": true,
+      "files": [
+        {
+          "path": "hardware-configuration.nix",
+          "sha256": "3978e8369f17ef0bbc6f741333d1a2dc0176e4f1a0a625c4f484fb29c33c8c14",
+          "mode": 420,
+          "size": 1190
+        },
+        {
+          "path": "hardware-msi.nix",
+          "sha256": "59c88fbba98861a1e044f315e03bbfa4a242022e2b4f3a3ee2fa9bc0f6ebef26",
+          "mode": 420,
+          "size": 1755
+        },
+        {
+          "path": "hardware-vivobook.nix",
+          "sha256": "c8394a00cd29c9d1f43e39e2b85cdfd3f3289f9665dab36057dfbcdff7465fad",
+          "mode": 420,
+          "size": 1551
+        },
+        {
+          "path": "hosts/asus-fa608up/hardware-configuration.nix",
+          "sha256": "48645e73904791b325ff05bfeb382b8859490ffe5e8ec536e6d6955e027c65a4",
+          "mode": 420,
+          "size": 994
+        },
+        {
+          "path": "modules/precision-desktop-gpu.nix",
+          "sha256": "be75d50e8475389678177c7b5984c16c4a670c854615a36a4fd20716c6e92b64",
+          "mode": 420,
+          "size": 3376
+        },
+        {
+          "path": "modules/precision-profile/README.md",
+          "sha256": "b1f9a34b9c5f17971f39e9287e0793c220f4946939b5cafac3b9b9971d23cac4",
+          "mode": 420,
+          "size": 1830
+        },
+        {
+          "path": "modules/precision-profile/module.nix",
+          "sha256": "e473ac4c58915ec002766f583b335eaf07d7c054f003216cb0571a5a69ad8dc8",
+          "mode": 420,
+          "size": 2545
+        },
+        {
+          "path": "modules/precision-profile/profile-osd/extension.js",
+          "sha256": "c26c306e3debd2f2cf21d8ff4b9c81a39a6470e654653eb8d34cea12d8d4edde",
+          "mode": 420,
+          "size": 1847
+        },
+        {
+          "path": "modules/precision-profile/profile-osd/metadata.json",
+          "sha256": "0aa5c33190f5d99acc667dcad40e42304431c0ff268de0ce5a12e83690ed2dba",
+          "mode": 420,
+          "size": 239
+        },
+        {
+          "path": "precision-camera.nix",
+          "sha256": "4606427e3a2bb1661627c144c8bef152ec508984ea477ec38c78b4f3ff28c8c7",
+          "mode": 420,
+          "size": 50
+        },
+        {
+          "path": "precision-nvidia.nix",
+          "sha256": "7a7465e026cc2e00c5fef9a65b4a04017530440be18565c042b474c0d4441308",
+          "mode": 420,
+          "size": 16446
+        }
+      ]
+    },
+    {
+      "name": "niri_foundation_and_output_overrides",
+      "fileCount": 5,
+      "allByteAndModeIdentical": true,
+      "files": [
+        {
+          "path": "maintenance/niri-gpu-cleanup-candidate.nix",
+          "sha256": "d4200bb9d24d358448c582310c3981660d13c9f669aa2ed55ffb4d4c94020b2b",
+          "mode": 420,
+          "size": 2320
+        },
+        {
+          "path": "maintenance/niri-gpu-cleanup.patch",
+          "sha256": "3dd2e5142c16df3c61bbabce130c74deed1a47a7fe4ebf386df87805b5430ad8",
+          "mode": 420,
+          "size": 6244
+        },
+        {
+          "path": "maintenance/smithay-gpu-cleanup.patch",
+          "sha256": "1bb41492250dd48e2a46247cbae75c192eb584c73f556c4f5a0390c5f91836f0",
+          "mode": 420,
+          "size": 5916
+        },
+        {
+          "path": "modules/precision-niri/desktop/local.kdl",
+          "sha256": "acebe7f82f75526b46822cf58d7d32f8807b506c3c1fbb44065c3b276526b88b",
+          "mode": 420,
+          "size": 313
+        },
+        {
+          "path": "modules/precision-niri/desktop/outputs.kdl",
+          "sha256": "037a335a5687c59abeef250f27fabf8b96a8262bf4a92f40ab3b157f199ef51a",
+          "mode": 420,
+          "size": 391
+        }
+      ]
+    }
+  ],
+  "adjacentReviewedChanges": [
+    {
+      "path": "modules/precision-gpu-indicator/collector.py",
+      "scope": "Only four Zen process aliases; application classification, not ownership or admission logic",
+      "verifiedOnlyExpectedAddition": true,
+      "baselineSha256": "a04bac09bffe3da70a7553de13ff7564ba49c9ba09c144d269c0875def8f5d94",
+      "patchedSha256": "ebd52ff50299732303f1353c1957c1304ba8fef96e86f058297aa67a14f9283a"
+    },
+    {
+      "path": "modules/precision-gpu-indicator/extension/stylesheet.css",
+      "scope": "Appearance uses system/theme semantic colors",
+      "baselineSha256": "8859f1085d7fc7fecd0a317064ce597ae4b54517cc16e4c70db8db43e59051a1",
+      "patchedSha256": "ca19b0e2934f88399f3de03db977bb354c37faed3b60b987fd6964aed047081a"
+    },
+    {
+      "path": "modules/precision-niri/default.nix",
+      "scope": "Theme validation inputs and both palette parser checks; session launcher/render policy remains unchanged",
+      "baselineSha256": "2f86b5238646930a8e72c4f17a1da992e59b5ad63153867ee1014a66ccf0cbb4",
+      "patchedSha256": "805527d1d318b5bc06a63ed3d2337233a6c503d3fbb518213a0f58faa579df04"
+    },
+    {
+      "path": "modules/precision-niri/home.nix",
+      "scope": "Runtime theme file paths, live Waybar style reload, theme import and appearance include",
+      "baselineSha256": "341461cd02b355d469960106017a65dc4dc315132e6caaec5f42ce1dfb75b282",
+      "patchedSha256": "5cbde54ac0d2fae28b572b5b746d942ff1839d628b719a1128fc4bc1487138ac"
+    },
+    {
+      "path": "modules/precision-niri/desktop/config.kdl",
+      "scope": "Focus colors moved to appearance include, Zen browser shortcut and PiP matching; output/local and windows-gpu.kdl includes retained",
+      "baselineSha256": "0c438bd4da51513dddf062ca83be925a22ff2d9111f10b4fbbea3b0d26cd34e0",
+      "patchedSha256": "79277df2d35e918b4e17316f924d0dd7381a3cfd3760f7417cfcb7eddda396f2"
+    },
+    {
+      "path": "modules/precision-niri/desktop/desktop.py",
+      "scope": "Private appearance-directory path only",
+      "baselineSha256": "2133fcbb8065d984142add5da21a0a3320d27910c1f7457a1c3e0647f4e55d8e",
+      "patchedSha256": "dafee1f395bdcbbf3b72299ff33d09d9ab5d539c37ef992dd82db367f31dfa0e"
+    },
+    {
+      "path": "modules/precision-niri/desktop/waybar.css",
+      "scope": "Palette reference/template only; generated light/dark styles supplied by the theme adapter",
+      "baselineSha256": "1bde7f935bf261cae471fa85da6b824ac2ae3b8602c508e18d35875edf79eb46",
+      "patchedSha256": "8d23f7da53625d825aeb727f7b0438fe3cadfc89ce8cc95a1407f95bb417a097"
+    }
+  ],
+  "handoffIncludeRetainedExactly": "include optional=true \"~/.config/niri-trial/windows-gpu.kdl\"",
+  "baselinePathComparison": {
+    "changedExistingCount": 27,
+    "changedExisting": [
+      "flake.lock",
+      "flake.nix",
+      "home/home.nix",
+      "home/modules/firefox-module.nix",
+      "home/modules/gnome-manager.nix",
+      "home/modules/kitty-module.nix",
+      "home/modules/obsidian-module.nix",
+      "home/modules/submodules/dconf.nix",
+      "home/modules/submodules/gnome-theme-switcher.nix",
+      "home/modules/submodules/vscode-settings copy.json",
+      "home/modules/submodules/vscode-settings.json",
+      "home/modules/vscode-module.nix",
+      "home/modules/zellij-module.nix",
+      "modules/niri-replacements/control.py",
+      "modules/niri-replacements/home.nix",
+      "modules/niri-replacements/tests/evaluate.nix",
+      "modules/niri-replacements/tests/test_theme.py",
+      "modules/niri-replacements/theme.nix",
+      "modules/niri-replacements/theme.py",
+      "modules/precision-gpu-indicator/collector.py",
+      "modules/precision-gpu-indicator/extension/stylesheet.css",
+      "modules/precision-niri/default.nix",
+      "modules/precision-niri/desktop/config.kdl",
+      "modules/precision-niri/desktop/desktop.py",
+      "modules/precision-niri/desktop/waybar.css",
+      "modules/precision-niri/home.nix",
+      "msi-specific.nix"
+    ],
+    "removedCount": 5,
+    "removed": [
+      "home/modules/submodules/kitty-themes/dark-theme.auto.conf",
+      "home/modules/submodules/kitty-themes/light-theme.auto.conf",
+      "home/modules/submodules/kitty-themes/no-preference-theme.auto.conf",
+      "modules/niri-replacements/tests/gtk4_media_check.c",
+      "modules/niri-replacements/tests/theme-gtk4-check.nix"
+    ],
+    "note": "Reports only paths present in the supplied baseline; newly added theme/browser files and packaged documentation are outside this path-count comparison"
+  },
+  "rollbackSemantics": {
+    "v2SourceRollback": "Restores exact affected files from archive3; default precision remains isolated EGL worker",
+    "precisionBase": "Separate deliberate fallback to prior native-renderer Linux desktop; worker Gaming qualification does not transfer",
+    "generationRollback": "Selects an existing generation and must be chosen independently of source rollback"
+  },
+  "result": "PASS: core worker, driver, controller, Looking Glass, hardware and handoff sources preserved; narrow adjacent theme/browser changes reviewed"
+}
