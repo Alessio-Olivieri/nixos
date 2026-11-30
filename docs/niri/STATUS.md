@@ -1,5 +1,32 @@
 # Precision Niri status
 
+## 30 November: worker promoted to the default `#precision` source
+
+`#precision` now imports the existing isolated-worker host module directly.
+The previous ordinary desktop is `#precision-base`. Compatibility worker and
+native-driver trial targets extend that base; historical lifecycle/scanout
+packages also retain the previous desktop. No worker, controller, driver or
+monitor implementation was changed.
+
+Offline evaluation against the unchanged flake lock passed for the promoted
+system. Its Niri, EGL worker, Windows controller, generated Niri configuration,
+session command, NVIDIA driver and kernel are identical to the old worker
+specialisation. The default has no worker specialisation to select. Source
+validation and updater results are recorded in [VALIDATION.md](VALIDATION.md).
+The fallback's full system derivation matches the old ordinary desktop; the
+compatibility child's full system derivation matches the old worker child.
+
+Normal use after applying the source update:
+
+```sh
+sudo nixos-rebuild switch --flake path:/etc/nixos#precision --no-write-lock-file
+```
+
+This source promotion was prepared remotely. The full promoted system has not
+been built or activated on the laptop by this update, and no new generation
+number or physical Gaming result is claimed. The earlier physical evidence
+below remains dated evidence for the unchanged worker implementation.
+
 ## 29 November: Windows Gaming PASSED, 3/3 on the 195 worker
 
 The physical RTX A4000 powered moving Windows 3D on Looking Glass and direct

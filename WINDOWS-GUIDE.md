@@ -1,5 +1,17 @@
 # Windows on the Precision 7560
 
+**Daily configuration: `#precision` includes the isolated EGL worker.** Rebuild
+and activate it with:
+
+```sh
+sudo nixos-rebuild switch --flake path:/etc/nixos#precision --no-write-lock-file
+```
+
+New `#precision` generations use the worker in their normal boot entry. The
+previous desktop is available as `#precision-base`; old worker-specialisation
+commands remain supported through `#precision-egl-worker`. A switch preserves the
+running Niri process; log out and back into Niri to use a changed compositor.
+
 **Niri Gaming, 29 November 2026: 3/3 same-session round trips passed** with the
 generation 195 **egl-worker** specialization. The RTX drove moving 3D through
 Looking Glass and direct HDMI. All three clean Windows shutdowns returned the
@@ -62,7 +74,7 @@ journalctl --user -u precision-windows
 
 The GPU indicator reports Intel when both NVIDIA functions are runtime-suspended, NVIDIA when awake, and sanitized application names when observable. VFIO reservation is distinct from an identified running VM. GPU ? indicates missing/stale data. Device handles indicate ownership, not GPU utilization. The collector does not poll NVML or nvidia-smi.
 
-Normal desktop programs are Intel-first. On the worker specialization, Niri
+Normal desktop programs are Intel-first. On the default worker desktop, Niri
 selects Mesa EGL for itself rather than restricting EGL vendor discovery for
 the whole session. Discord's launcher explicitly selects Intel. Use
 `nvidia-offload command …` for an application you want on NVIDIA, and close it
@@ -74,13 +86,15 @@ Looking Glass uses the pinned upstream development snapshot B7-826-236efcb1 with
 
 ## Start Gaming from a new Niri session
 
-Choose **generation 196 → `egl-worker`** for the automatic LG mode, or the
-tested **195 → `egl-worker`** as a fallback. Keep AC connected and the Intel
-laptop panel active. The verified topology includes the connected LG; do not
-unplug it for qualification. Check `niri msg outputs`: the LG should be
-1920×1080 at 74.973 Hz. On 195, select it after login with
-`niri msg output HDMI-A-1 mode 1920x1080@74.973`. With Windows stopped and
-other NVIDIA work idle, run as `lexyo` (not with sudo):
+Boot the latest normal **`#precision`** generation and log into Niri. Existing
+**196 → `egl-worker`** and the physically tested **195 → `egl-worker`** entries
+remain historical fallback choices if still installed. Keep AC connected and
+the Intel laptop panel active. The verified topology includes the connected LG;
+do not unplug it for qualification. Check `niri msg outputs`: the LG should be
+1920×1080 at 74.973 Hz. The current configuration selects this automatically;
+the old 195 entry requires `niri msg output HDMI-A-1 mode 1920x1080@74.973`
+after login. With Windows stopped and other NVIDIA work idle, run as `lexyo`
+(not with sudo):
 
 ```sh
 precision-windows qualify-niri

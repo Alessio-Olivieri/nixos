@@ -1,5 +1,31 @@
 # Precision Niri validation and physical qualification
 
+## Default-worker source promotion — 30 November 2026
+
+| Check | Result |
+|---|---|
+| Full promoted `#precision` toplevel derivation evaluation, using the existing lock offline | PASSED; evaluation, not a full build |
+| Default Niri, worker, Windows controller and generated Niri configuration against the old worker specialisation | PASSED; identical derivations and output paths |
+| `precision-base` against the previous ordinary `precision` | PASSED; identical full system derivation |
+| Compatibility `precision-egl-worker` child against the previous worker child | PASSED; identical full system derivation |
+| Historical driver trials | PASSED; both retain the native renderer without the isolated worker |
+| Niri session command and keep-running policy | PASSED; same executable/configuration, `restartIfChanged = false` |
+| NVIDIA driver, kernel, PCI identities and Gaming flags | PASSED; unchanged from the old worker specialisation |
+| Lock, hardware, GPU/Windows sources, worker implementation, monitor and shortcut files | PASSED; byte-identical to the uploaded baseline |
+| Guarded updater behavior | PASSED, 12 focused checks including clean local-edit merge, idempotence, conflict refusal, ownership/mode and Git preservation, exact restore and concurrent-edit protection |
+| Application of this payload to the uploaded tree and a tree with local edits | PASSED, 10 rehearsal checks including exact desired-tree result, merge/refusal, repeated apply, and restoration of the original local edits |
+| Authentication and replacement-service check outputs | PASSED; authentication check reused from the store and replacement-system check built offline |
+| Full promoted system build, laptop activation, boot and another physical Gaming cycle | NOT RUN by this source update |
+
+`#precision` is now the normal worker desktop. `#precision-base` retains the
+previous ordinary desktop, while `#precision-egl-worker` keeps the compatibility
+specialisation. The existing generated-config and worker checks were compared
+by derivation identity; they were not rebuilt remotely. The promoted system's
+runtime packages match the old worker child; generated manual/help packages
+account for the different system derivation. The worker's earlier
+three physical round trips below are retained as historical evidence, not
+counted as new tests of this source promotion.
+
 ## Isolated-output candidate (29 November; supersedes the older topology)
 
 | Check | Result |

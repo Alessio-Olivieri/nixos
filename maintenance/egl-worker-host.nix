@@ -1,4 +1,5 @@
-# Only the explicitly selected boot entry changes Niri and its pinned guard.
+# Shared worker module for the default Precision desktop and the legacy
+# egl-worker specialisation. Niri and its pinned guard use the same package.
 { lib, ... }: {
   system.nixos.tags = lib.mkAfter [ "egl-worker" ];
   nixpkgs.overlays = lib.mkAfter [

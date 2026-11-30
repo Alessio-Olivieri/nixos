@@ -78,12 +78,12 @@
 
       packages.${system} = {
         precision-gaming-lifecycle-candidate =
-          (self.nixosConfigurations.precision.extendModules {
+          (self.nixosConfigurations.precision-base.extendModules {
             modules = [ ./maintenance/lifecycle-session-candidate-module.nix
               { services.precision-windows.gamingEnabled = true; } ];
           }).config.system.build.toplevel;
         precision-lifecycle-session-candidate =
-          (self.nixosConfigurations.precision.extendModules {
+          (self.nixosConfigurations.precision-base.extendModules {
             modules = [ ./maintenance/lifecycle-session-candidate-module.nix ];
           }).config.system.build.toplevel;
         precision-mutter-cpu-vm-test =
@@ -99,7 +99,7 @@
         precision-mutter-lifecycle-candidate =
           import ./maintenance/mutter-lifecycle-candidate.nix { inherit pkgs; };
         precision-scanout-cpu-session-candidate =
-          (self.nixosConfigurations.precision.extendModules {
+          (self.nixosConfigurations.precision-base.extendModules {
             modules = [ ./maintenance/scanout-cpu-session-candidate-module.nix ];
           }).config.system.build.toplevel;
         precision-mutter-scanout-cpu-candidate =
@@ -107,30 +107,37 @@
         precision-mutter-scanout-candidate =
           import ./maintenance/mutter-scanout-candidate.nix { inherit pkgs; };
         precision-scanout-session-candidate =
-          (self.nixosConfigurations.precision.extendModules {
+          (self.nixosConfigurations.precision-base.extendModules {
             modules = [ ./maintenance/scanout-session-candidate-module.nix ];
           }).config.system.build.toplevel;
 
-        # Historical explicit test build, separate from the tested CPU-copy
-        # desktop baseline now used by the normal host output.
+        # Historical native-renderer tests stay on the pre-worker baseline.
         precision-hdmi-session-test =
-          (self.nixosConfigurations.precision.extendModules {
+          (self.nixosConfigurations.precision-base.extendModules {
             modules = [ ./maintenance/hdmi-session-test-module.nix ];
           }).config.system.build.toplevel;
       };
 
       nixosConfigurations = {
-        precision-egl-worker = self.nixosConfigurations.precision.extendModules {
+        # Daily desktop: the tested isolated EGL worker, including its matching
+        # Windows controller, is part of the default system and boot entry.
+        precision = self.nixosConfigurations.precision-base.extendModules {
+          modules = [ ./maintenance/egl-worker-host.nix ];
+        };
+
+        # Retain the old explicit worker target for existing commands/boot
+        # workflows. Start from the base so the worker overlay is applied once.
+        precision-egl-worker = self.nixosConfigurations.precision-base.extendModules {
           modules = [
             { specialisation.egl-worker.configuration = import ./maintenance/egl-worker-host.nix; }
           ];
         };
-        precision-egl595 = self.nixosConfigurations.precision.extendModules {
+        precision-egl595 = self.nixosConfigurations.precision-base.extendModules {
           modules = [
             { specialisation.egl595.configuration = import ./maintenance/egl-driver-trial.nix "595.99.02"; }
           ];
         };
-        precision-egl620 = self.nixosConfigurations.precision.extendModules {
+        precision-egl620 = self.nixosConfigurations.precision-base.extendModules {
           modules = [
             { specialisation.egl620.configuration = import ./maintenance/egl-driver-trial.nix "620.73.04"; }
           ];
@@ -213,7 +220,9 @@
           ];
         };
 
-        precision = nixpkgs.lib.nixosSystem {
+        # Previous ordinary desktop, retained as an explicit recovery target
+        # and the shared hardware/application base for all Precision variants.
+        precision-base = nixpkgs.lib.nixosSystem {
           inherit specialArgs;
 
           modules = [

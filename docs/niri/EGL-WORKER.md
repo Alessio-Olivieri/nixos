@@ -1,4 +1,37 @@
-# Isolated Niri output — 29 November 2026
+# Isolated Niri output
+
+## Default Precision desktop — 30 November 2026
+
+The working worker is now included directly in **`#precision`**. Use:
+
+```sh
+sudo nixos-rebuild switch --flake path:/etc/nixos#precision --no-write-lock-file
+```
+
+For boot-only preparation, replace `switch` with `boot`. Select the new normal
+Precision entry at the next boot; no worker specialisation selection is needed.
+Niri's running process survives a switch. A changed compositor takes effect on
+the next Niri login; changed kernel/driver components require a reboot.
+
+`#precision-base` retains the previous desktop. The compatibility target
+`#precision-egl-worker` still provides its `egl-worker` specialisation on that
+base. Driver experiments also keep using the base; the worker is never layered
+over itself. The worker source, pinned driver and guarded handoff are unchanged.
+
+Existing known-good boot entries remain recovery choices. To prepare the
+pre-worker desktop explicitly, run:
+
+```sh
+sudo nixos-rebuild boot --flake path:/etc/nixos#precision-base --no-write-lock-file
+```
+
+Then reboot into its normal entry. The pre-worker desktop is a Linux fallback;
+the worker's Gaming acceptance does not apply to its native EGL renderer.
+
+The evidence below records the earlier specialisation-based deployment.
+Default-target source validation is recorded in [VALIDATION.md](VALIDATION.md).
+
+## Physical acceptance — 29 November 2026
 
 **PASSED: 3/3 same-session Gaming round trips** on the generation 195
 `egl-worker` specialization, with the LG connected. The original implementation
@@ -9,9 +42,10 @@ No default VFIO, kernel change, guest disk operation or foreign KMS probe.
 
 ## What changed
 
-The ordinary `#precision` keeps its diagnostic-3 Niri. Only the `egl-worker`
-boot specialization uses the additional repository patches and the new
-`precision-egl-worker-1` binary (also pinned in the controller). The TTY backend
+The default `#precision` uses the existing repository patches and the
+`precision-egl-worker-1` binary (also pinned in the controller), exactly as the
+compatibility `egl-worker` specialisation does. `#precision-base` keeps the
+diagnostic-3 Niri without the worker. The TTY backend
 accepts the Intel primary and the RTX by PCI identity. It takes the RTX seat
 device for KMS/GBM **without** initializing its EGL renderer. The compositor
 selects Mesa for its own GLVND initialization before starting threads, not by
@@ -46,7 +80,7 @@ still requires zero owners. Re-add acknowledgment requires the actual pinned
 Niri to reacquire the PCI primary node after its absence under ignore; the old
 enabled HDMI layout must also be active unless the monitor is really unplugged.
 
-## Evidence and physical continuation
+## Historical evidence and physical continuation
 
 **Live generation 195, 29 November:** Both booted/current resolved to the child
 below; system profile remained its parent. Niri PID 3727/start ticks 3230,
@@ -88,8 +122,9 @@ Unrelated-to-handoff timing: before first detach the journal did report
 touchpad jump warnings and small GL texture update errors; their cause was not
 established. The two test windows were closed after acceptance, not before.
 
-**Daily use:** choose the worker specialization in the boot menu, log into
-Niri, leave eDP enabled. On the tested 195 entry set the LG mode after login
+**Daily use:** boot the default `#precision` worker desktop, log into Niri and
+leave eDP enabled. When using the historical tested 195 specialisation instead,
+set the LG mode after login
 with `niri msg output HDMI-A-1 mode 1920x1080@74.973` (the monitor defaults
 to 60). Run `precision-windows qualify-niri` once for the new session, then
 `precision-windows gaming` or **Windows — Gaming**. Inside Windows select

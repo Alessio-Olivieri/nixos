@@ -2,8 +2,10 @@
 
 ## Current integration
 
-The normal `#precision` configuration owns this Niri desktop, its Home Manager
-configuration, authentication broker, and device controls. It uses the existing
+The normal `#precision` configuration includes the isolated EGL worker and owns
+this Niri desktop, its Home Manager configuration, authentication broker, and
+device controls. `#precision-base` retains the previous desktop without the worker.
+The Windows controller pins the same Niri package as the session. It uses the existing
 machine inputs and Windows installation. It does not depend on the trial folder
 in Downloads or on an external `machine` flake input.
 

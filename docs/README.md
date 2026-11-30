@@ -3,7 +3,7 @@
 | If you need to… | Start here |
 |---|---|
 | Launch Windows Gaming or Light, switch screens, release input or shut down | [Operator guide](../WINDOWS-GUIDE.md) |
-| Select the worker boot entry or recover the ordinary desktop | [Worker runbook](niri/EGL-WORKER.md) |
+| Rebuild the default worker desktop or recover `precision-base` | [Host commands](../README.md) · [Worker runbook](niri/EGL-WORKER.md) |
 | Check what passed on physical hardware and what is only built | [Status](niri/STATUS.md) · [Acceptance checklist](niri/VALIDATION.md) |
 | Maintain desktop features and fallbacks | [Niri feature map](niri/PARITY.md) · [Integration plan](niri/PLAN.md) |
 | Understand why native NVIDIA EGL release was not used | [Driver trials](niri/EGL-DRIVER-TRIAL.md) · [Original EGL investigation](niri/NVIDIA-EGL-RELEASE.md) |
@@ -12,7 +12,7 @@
 
 | Responsibility | Source |
 |---|---|
-| Ordinary host vs. optional Gaming specialization | [Flake targets](../flake.nix) · [worker specialization](../maintenance/egl-worker-host.nix) · [patched Niri package](../maintenance/egl-worker-niri.nix) |
+| Default worker desktop, previous desktop and historical trials | [Flake targets](../flake.nix) · [shared worker module](../maintenance/egl-worker-host.nix) · [patched Niri package](../maintenance/egl-worker-niri.nix) |
 | LG mode and display configuration | [Niri desktop config](../modules/precision-niri/desktop/config.kdl) · [Home Manager wiring](../modules/precision-niri/home.nix) |
 | Intel composition, RTX-local scanout and fences | [Niri integration](../maintenance/egl-worker-niri.patch) · [Smithay integration](../maintenance/egl-worker-smithay.patch) |
 | Worker protocol and lifetime | [Parent bridge](../maintenance/egl-worker-bridge.rs) · [worker ABI and tests](../maintenance/egl-output-worker/README.md) |

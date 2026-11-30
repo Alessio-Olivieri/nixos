@@ -1,10 +1,15 @@
 # Precision Niri integration
 
-**Current:** The 195 `egl-worker` specialization passed all three same-session
-Gaming round trips with eDP and the LG at 74.973 Hz. Preserve the boot entry and
-ordinary 192 fallback. Do not retry native release or promote bare Niri on the
-strength of the worker results. On a new worker login use `precision-windows
-qualify-niri` before Gaming; see [operation and evidence](EGL-WORKER.md).
+**Current, 30 November:** `#precision` imports the existing isolated-worker module
+directly, so the normal rebuild and boot entry use the working worker. The old
+ordinary host definition is `#precision-base`; compatibility and driver-trial
+outputs extend that base to avoid applying the worker overlay twice. GNOME and
+existing known-good generations remain fallback choices. This is a source
+promotion, not another physical test or a change to the worker implementation.
+
+The 195 `egl-worker` specialization passed all three same-session Gaming round
+trips with eDP and the LG at 74.973 Hz. On a new worker login use
+`precision-windows qualify-niri` before Gaming; see [operation and evidence](EGL-WORKER.md).
 
 **Historical isolated candidate checkpoint:** The ordinary HDMI moving-content baseline
 and new EOW2 two-slot smoke test are complete. Follow [EGL-WORKER.md](EGL-WORKER.md)
