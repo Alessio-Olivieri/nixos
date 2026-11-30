@@ -1,11 +1,9 @@
-{ config, pkgs, lib, ... }:
+{ config, pkgs, lib, inputs, ... }:
 
 let
-  # Fetches the hardware repo exactly once. Instantly faster rebuilds, no --impure!
-  nixos-hardware = builtins.fetchTarball {
-    url="https://github.com/NixOS/nixos-hardware/archive/master.tar.gz";
-    sha256="sha256:0qy51il4hs4qyw6llahyg8g8kh5srrrfbjp7k48qkharsq66346r";
-  };
+  # Reuse the repository's existing locked input. Fetching mutable master with
+  # an old fixed hash prevents this host from evaluating after upstream moves.
+  nixos-hardware = inputs.nixos-hardware;
 in
 {
   networking.hostName = lib.mkForce "msi-laptop";
