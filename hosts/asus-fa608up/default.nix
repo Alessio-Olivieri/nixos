@@ -126,7 +126,6 @@ in {
     };
 
     # Keep CUDA AI, without the Precision A2000's sm_86-only build restriction.
-    services.ollama.package = pkgs.ollama-cuda;
 
     virtualisation.libvirtd = {
       enable = true;

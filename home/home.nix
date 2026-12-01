@@ -227,13 +227,11 @@ in
     chromium
     pkgsUnstable.codex
     pkgsUnstable.github-copilot-cli
-    pkgsUnstable.opencode-desktop
 
     (pkgsUnstable.callPackage ./packages/geteduroam.nix {})
       pkgsUnstable.github-copilot-cli
     prismlauncher
     cryptomator
-    pkgsUnstable.opencode
     pkgsUnstable.pi-coding-agent
     ];
 

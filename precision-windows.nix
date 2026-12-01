@@ -20,7 +20,6 @@ in
   # Operator opt-in after ordinary desktop validation. Run
   # `precision-windows qualify-niri` before the first supervised Gaming cycle.
   services.precision-windows.niriGamingEnabled = true;
-  services.ollama.package = pkgs.ollama-cuda.override { cudaArches = [ "sm_86" ]; };
   # The console stays on i915; NVIDIA has no host framebuffer to retain it.
   hardware.nvidia.moduleParams.nvidia-drm.fbdev = lib.mkForce 0;
 

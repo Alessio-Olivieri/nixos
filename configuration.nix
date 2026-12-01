@@ -18,7 +18,7 @@
     ];
     gnome.enable = true;
     ai-module = {
-    enable = true;
+    enable = false;
   };
   lutris-module.enable=true;
   
