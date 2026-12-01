@@ -84,6 +84,17 @@ in
       #   "x-scheme-handler/unknown" = "firefox.desktop";
       # };
     };
+    mimeApps = {
+      enable = true;
+      defaultApplications = {
+        "text/html" = [ "firefox.desktop" ];
+        "application/xhtml+xml" = [ "firefox.desktop" ];
+        "x-scheme-handler/http" = [ "firefox.desktop" ];
+        "x-scheme-handler/https" = [ "firefox.desktop" ];
+        "x-scheme-handler/about" = [ "firefox.desktop" ];
+        "x-scheme-handler/unknown" = [ "firefox.desktop" ];
+      };
+    };
     desktopEntries = {
       jdownloader = {
         name = "JDownloader 2";
@@ -215,11 +226,15 @@ in
     hotspot #For visualizing perf.data
     chromium
     pkgsUnstable.codex
+    pkgsUnstable.github-copilot-cli
+    pkgsUnstable.opencode-desktop
 
     (pkgsUnstable.callPackage ./packages/geteduroam.nix {})
       pkgsUnstable.github-copilot-cli
     prismlauncher
     cryptomator
+    pkgsUnstable.opencode
+    pkgsUnstable.pi-coding-agent
     ];
 
 

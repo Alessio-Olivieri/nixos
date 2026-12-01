@@ -58,6 +58,9 @@ Existing known-good generations remain available; this change performs no cleanu
 
 ## Other laptops
 
+For a map of all four hosts, shared modules, and editing guidelines, start at
+the [configuration index](docs/INDEX.md).
+
 ASUS TUF Gaming A16 FA608UP (240 W adapter, Italian keyboard):
 see [setup and feature guide](hosts/asus-fa608up/README.md), then use
 `sudo nixos-rebuild build --flake .#asus-fa608up`.
@@ -74,5 +77,4 @@ German layout and Precision VM modules; `asus-fa608up` uses AMD/RTX 5070,
 its own encrypted LVM disks, Italian layout and ASUS controls. Applications in
 `configuration.nix` and `home/home.nix` are shared. ROG Control Center/asusctl,
 Armoury/Aura shortcuts and the ROG background service are ASUS-only. The ASUS
-Defender enablement and NAS mount remain host-specific; Cryptomator and CIFS
-tools are shared. NAS credentials are referenced locally, never committed.
+Defender enablement remains host-specific; Cryptomator and CIFS tools are shared.
