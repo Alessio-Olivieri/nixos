@@ -1,10 +1,15 @@
-{ lib, ... }:
+{ lib, inputs, ... }:
 {
   services.precision-windows.gamingEnabled = lib.mkDefault false;
   services.precision-windows.useHostCompositorBaseline = lib.mkForce false;
   nixpkgs.overlays = [
     (_final: previous: {
-      mutter = import ./mutter-hdmi-candidate.nix { pkgs = previous; };
+      mutter = import ./mutter-hdmi-candidate.nix {
+        pkgs = import ./precision-graphics-pkgs.nix {
+          inherit inputs;
+          system = previous.stdenv.hostPlatform.system;
+        };
+      };
     })
   ];
 

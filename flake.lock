@@ -39,27 +39,6 @@
         "type": "github"
       }
     },
-    "home-manager-precision": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs-precision"
-        ]
-      },
-      "locked": {
-        "lastModified": 1781319724,
-        "narHash": "sha256-ZGuxexEMo4Xv28KJ0dX/m/PHN4oZIOnxHZpNTyrvx4M=",
-        "owner": "nix-community",
-        "repo": "home-manager",
-        "rev": "8355f0a16b2dbb06a97959a918af5b239bbe05ae",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nix-community",
-        "repo": "home-manager",
-        "rev": "8355f0a16b2dbb06a97959a918af5b239bbe05ae",
-        "type": "github"
-      }
-    },
     "mdatp": {
       "inputs": {
         "flake-utils": "flake-utils",
@@ -186,7 +165,6 @@
     "root": {
       "inputs": {
         "home-manager": "home-manager",
-        "home-manager-precision": "home-manager-precision",
         "mdatp": "mdatp",
         "nix-vscode-extensions": "nix-vscode-extensions",
         "nixos-hardware": "nixos-hardware",

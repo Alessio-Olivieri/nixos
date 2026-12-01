@@ -9,7 +9,7 @@ let
       }
     ];
   }).config;
-  home = machine.inputs.home-manager-precision.lib.homeManagerConfiguration {
+  home = machine.inputs.home-manager.lib.homeManagerConfiguration {
     inherit (machine.nixosConfigurations.precision) pkgs;
     modules = [
       ../home.nix

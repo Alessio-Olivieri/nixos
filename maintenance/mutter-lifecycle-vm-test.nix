@@ -1,10 +1,10 @@
 # Disposable Linux VM only: no host PCI, Windows assets, firmware or TPM.
 # This exercises real DRM/KMS teardown with virtual drivers. It is NOT proof
 # of NVIDIA/Intel physical handoff, CUDA return or laptop display performance.
-{ pkgs, mutter, secondaryDriver ? "vkms" }:
+{ pkgs, mutter, gnomeShell ? pkgs.gnome-shell, secondaryDriver ? "vkms" }:
 assert builtins.elem secondaryDriver [ "vkms" "qxl" ];
 let
-  shell = pkgs.gnome-shell.override { inherit mutter; };
+  shell = gnomeShell.override { inherit mutter; };
   display = pkgs.writeText "lifecycle-test-display.js" ''
     import Gio from 'gi://Gio';
     import GLib from 'gi://GLib';

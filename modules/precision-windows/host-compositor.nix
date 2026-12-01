@@ -1,5 +1,5 @@
 # Reproduce the lifecycle repair validated by physical Gaming return cycles.
-{ config, lib, ... }:
+{ config, lib, inputs, ... }:
 {
   options.services.precision-windows.gamingEnabled = lib.mkOption {
     type = lib.types.bool;
@@ -20,18 +20,23 @@
 
   config = lib.mkIf config.services.precision-windows.useHostCompositorBaseline {
     nixpkgs.overlays = [
-      (_final: previous: {
+      (_final: previous: let
+        june = import ../../maintenance/precision-graphics-pkgs.nix {
+          inherit inputs;
+          system = previous.stdenv.hostPlatform.system;
+        };
+      in {
         mutter = import ../../maintenance/mutter-lifecycle-candidate.nix {
-          pkgs = previous;
+          pkgs = june;
         };
       } // lib.optionalAttrs config.services.precision-windows.niriGamingEnabled {
         xwayland-satellite = import ../../maintenance/xwayland-satellite-candidate.nix {
-          pkgs = previous;
+          pkgs = june;
         };
         # One package owner keeps the Niri session and Windows identity guard
         # on the same candidate binary. Qualification still fails on any owner.
         niri = import ../../maintenance/niri-gpu-cleanup-candidate.nix {
-          pkgs = previous;
+          pkgs = june;
         };
       })
     ];

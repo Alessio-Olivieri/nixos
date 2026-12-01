@@ -4,14 +4,9 @@
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
 
-    # Keep the Precision's patched Niri 26.04, Xwayland Satellite 0.8.1,
-    # Mutter 50.1 and their system ABI together until the patches are ported.
-    # The other hosts can update the main stable input independently.
+    # Packages only: the four Precision graphics packages and their own
+    # dependencies use June. All hosts' NixOS/Home Manager use main inputs.
     nixpkgs-precision.url = "github:nixos/nixpkgs/a0374025a863d007d98e3297f6aa46cc3141c2f0";
-    home-manager-precision = {
-      url = "github:nix-community/home-manager/8355f0a16b2dbb06a97959a918af5b239bbe05ae";
-      inputs.nixpkgs.follows = "nixpkgs-precision";
-    };
 
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
 
@@ -51,9 +46,12 @@
         config.allowUnfree = true;
       };
 
-      precisionPkgs = import inputs.nixpkgs-precision {
-        inherit system;
-        config.allowUnfree = true;
+      # Only standalone historical compositor recipes use this whole set.
+      precisionPkgs = import ./maintenance/precision-graphics-pkgs.nix {
+        inherit inputs system;
+      };
+      precisionPins = import ./maintenance/precision-graphics-pins-check.nix {
+        inherit self inputs pkgs;
       };
 
       pkgsUnstable = import nixpkgs-unstable {
@@ -67,7 +65,9 @@
       };
     in
     {
+      precisionPackagePinsReport = precisionPins.report;
       checks.${system} = {
+        precision-graphics-pins = precisionPins.check;
         niri-asus = import ./modules/desktop/niri/check.nix {
           configuration = self.nixosConfigurations.asus-fa608up;
           inherit pkgs;
@@ -75,8 +75,8 @@
         };
         niri-precision = import ./modules/desktop/niri/check.nix {
           configuration = self.nixosConfigurations.precision;
-          pkgs = precisionPkgs;
-          lib = precisionPkgs.lib;
+          inherit pkgs;
+          lib = nixpkgs.lib;
         };
         niri-msi = import ./modules/desktop/niri/check.nix {
           configuration = self.nixosConfigurations.msi-laptop;
@@ -94,18 +94,18 @@
           lib = nixpkgs.lib;
         };
         precision-mutter-lifecycle = self.packages.${system}.precision-mutter-lifecycle-vm-test;
-        precision-gpu-indicator = precisionPkgs.callPackage ./modules/precision-gpu-indicator/package.nix {};
+        precision-gpu-indicator = pkgs.callPackage ./modules/precision-gpu-indicator/package.nix {};
         precision-windows-safety = let
-          source = precisionPkgs.lib.cleanSourceWith {
+          source = nixpkgs.lib.cleanSourceWith {
             src = ./modules/precision-windows;
             filter = path: type:
-              precisionPkgs.lib.cleanSourceFilter path type
+              nixpkgs.lib.cleanSourceFilter path type
               && baseNameOf path != "__pycache__"
-              && !(precisionPkgs.lib.hasSuffix ".pyc" path);
+              && !(nixpkgs.lib.hasSuffix ".pyc" path);
           };
-        in precisionPkgs.runCommand "precision-windows-safety-tests" {} ''
-          ${precisionPkgs.python3}/bin/python3 -B -m unittest discover -s ${source}/tests -p 'test_*.py'
-          ${precisionPkgs.gjs}/bin/gjs -m ${source}/tests/test_display_guard.js
+        in pkgs.runCommand "precision-windows-safety-tests" {} ''
+          ${pkgs.python3}/bin/python3 -B -m unittest discover -s ${source}/tests -p 'test_*.py'
+          ${pkgs.gjs}/bin/gjs -m ${source}/tests/test_display_guard.js
           touch $out
         '';
       };
@@ -122,12 +122,14 @@
           }).config.system.build.toplevel;
         precision-mutter-cpu-vm-test =
           import ./maintenance/mutter-lifecycle-vm-test.nix {
-            pkgs = precisionPkgs;
+            inherit pkgs;
+            gnomeShell = precisionPkgs.gnome-shell;
             mutter = self.packages.${system}.precision-mutter-scanout-cpu-candidate;
           };
         precision-mutter-lifecycle-vm-test =
           import ./maintenance/mutter-lifecycle-vm-test.nix {
-            pkgs = precisionPkgs;
+            inherit pkgs;
+            gnomeShell = precisionPkgs.gnome-shell;
             mutter = self.packages.${system}.precision-mutter-lifecycle-candidate;
           };
         precision-mutter-lifecycle-candidate =
@@ -258,7 +260,7 @@
 
         # Previous ordinary desktop, retained as an explicit recovery target
         # and the shared hardware/application base for all Precision variants.
-        precision-base = inputs.nixpkgs-precision.lib.nixosSystem {
+        precision-base = nixpkgs.lib.nixosSystem {
           inherit specialArgs;
 
           modules = [
@@ -275,12 +277,13 @@
                 options = [ "nofail" ];
               };
             }
+            ./modules/precision-graphics-pins.nix
             ./precision-nvidia.nix
             ./precision-camera.nix
             ./precision-windows.nix
             ./modules/precision-niri
 
-            inputs.home-manager-precision.nixosModules.home-manager
+            home-manager.nixosModules.home-manager
             {
               nixpkgs.overlays = [
                 nix-vscode-extensions.overlays.default
