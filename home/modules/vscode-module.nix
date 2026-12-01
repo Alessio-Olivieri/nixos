@@ -9,7 +9,9 @@ in {
   config = lib.mkIf config.vscode-module.enable {
     programs.vscode = {
       enable = true;
-      package = pkgs.vscode;
+      package = pkgs.vscode.override {
+        commandLineArgs = "--password-store=gnome-libsecret";
+      };     
       mutableExtensionsDir = true;
       # The old package=vscodium setup used Code's extension directory. Retain
       # that entire list in Code as well as installing it in Codium's own path.
