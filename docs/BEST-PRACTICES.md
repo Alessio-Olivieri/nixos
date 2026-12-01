@@ -1,10 +1,10 @@
 # Editing and validating this configuration
 
-1. **Identify the affected hosts.** Use the [host index](INDEX.md), then trace
-   imports from `flake.nix`. From `/etc/nixos`, use
-   `git grep -n -F 'option.name' -- '*.nix'` (replace `option.name`) to find
-   tracked definitions without searching build outputs. Check `git status --short`
-   before editing so you can preserve unrelated work.
+1. **Find the setting before reading whole files.** For example, from `/etc/nixos`
+   run `git grep -n -F 'programs.vscode' -- home/` for the editor definition.
+   Read the matching block; follow imports only as needed to confirm scope.
+   Skip logs, backups and maintenance reports unless the task points there.
+   Check `git status --short` before editing to preserve unrelated work.
 2. **Edit the narrowest owner.** Put a change for one machine in its host
    module, not in shared system or Home Manager defaults. Don't copy disk IDs,
    GPU addresses, or boot settings between laptops. Edit the declarative source,

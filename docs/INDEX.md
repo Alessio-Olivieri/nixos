@@ -1,9 +1,7 @@
 # NixOS configuration index
 
-Start with the **flake target**, not the hardware filename. The
-`nixosConfigurations` section of [flake.nix](../flake.nix) lists the modules
-each machine actually loads. Follow their `imports` for the rest of the tree.
-See [best practices](BEST-PRACTICES.md) for how to edit and validate a target.
+Pick the row for your host or task. If ownership is unclear, check that target's
+`nixosConfigurations` entry in [flake.nix](../flake.nix).
 
 | Flake target | Machine | Where to look first |
 | --- | --- | --- |
@@ -16,8 +14,9 @@ See [best practices](BEST-PRACTICES.md) for how to edit and validate a target.
 
 | Task | Start here |
 | --- | --- |
-| Change a shared system package, desktop default, or service | [configuration.nix](../configuration.nix), then the relevant [system module](../modules/). Check which hosts import it before editing. |
-| Change a user's shell, editor, or application settings | [home/home.nix](../home/home.nix) imports [Home Manager modules](../home/modules/); [home/packages/](../home/packages/) contains local package definitions. All four targets load the same Home Manager entry point. |
-| Change Windows VM behavior | For Precision, start with the [Windows guide](../WINDOWS-GUIDE.md), then [precision-windows.nix](../precision-windows.nix) and its [implementation and tests](../modules/precision-windows/). For the TUF, use the [ASUS Windows guide](../hosts/asus-fa608up/windows.md) and [ASUS VM module](../hosts/asus-fa608up/windows.nix). |
-| Investigate Precision GPU or display experiments | Read the [GPU/VM handoff](../gpu-vm-handoff.md) and [maintenance notes](../maintenance/OPERATOR-NOTES.md). Check the flake to distinguish candidate builds from the normal `precision` output. |
-| Find inputs, versions, or automated checks | [flake.nix](../flake.nix) declares inputs and names the checks; [flake.lock](../flake.lock) records resolved revisions. |
+| System packages, desktop, services | [Shared configuration](../configuration.nix) or [system modules](../modules/) |
+| User applications and settings | [App modules](../home/modules/), [local packages](../home/packages/), [shared Home Manager entry](../home/home.nix) |
+| Precision Windows VM | [Usage](../WINDOWS-GUIDE.md), [configuration](../precision-windows.nix), [implementation/tests](../modules/precision-windows/) |
+| TUF Windows VM | [Usage](../hosts/asus-fa608up/windows.md) or [configuration](../hosts/asus-fa608up/windows.nix) |
+| Precision display experiments | [GPU/VM handoff](../gpu-vm-handoff.md) or [operator notes](../maintenance/OPERATOR-NOTES.md); candidate builds differ from `precision`. |
+| Inputs or checks | [Declarations](../flake.nix); [locked revisions](../flake.lock) only for version questions |
