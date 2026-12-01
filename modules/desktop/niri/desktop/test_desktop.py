@@ -1,4 +1,4 @@
-"""Checks for trial session isolation and sleep decisions; no desktop required."""
+"""Checks for shared session isolation, host actions and sleep decisions."""
 import importlib.util
 import json
 import os
@@ -56,9 +56,72 @@ class TrialDesktopTests(unittest.TestCase):
     def test_gpu_stale_state_and_escaped_tooltip(self):
         data = {"updated_at": 100, "state": "intel", "detail": "<device>", "applications": [{"name": "<app>"}]}
         status = desktop.gpu_status(data, now=110)
-        self.assertEqual(status["text"], "Intel")
+        self.assertEqual(status["text"], "Integrated")
         self.assertIn("&lt;app&gt;", status["tooltip"])
         self.assertEqual(desktop.gpu_status(data, now=130)["class"], "stale")
+
+
+class HostAdapterTests(unittest.TestCase):
+    def setUp(self):
+        env = patch.dict(os.environ, {}, clear=True)
+        env.start()
+        self.addCleanup(env.stop)
+
+    def settings_file(self, root, **settings):
+        path = Path(root) / "host.json"
+        path.write_text(json.dumps(settings))
+        return patch.dict(os.environ, {"NIRI_DESKTOP_SETTINGS": str(path)})
+
+    def test_default_menu_has_no_host_specific_controls(self):
+        with patch.object(desktop, "choose", return_value="Cancel") as choose:
+            desktop.settings()
+        options = choose.call_args.args[1]
+        self.assertFalse(any("Windows" in item or "Precision" in item or "charging" in item for item in options))
+        self.assertFalse(any("profile" in item for item in options))
+
+    def test_asus_menu_uses_only_asus_profile_and_vm_actions(self):
+        with tempfile.TemporaryDirectory() as root, self.settings_file(
+            root, integratedGpuName="AMD", powerProfileCommand=["asusctl", "profile", "next"],
+            powerProfileLabel="ASUS power profile", chargingEnabled=True,
+            settingsActions={"Windows VM setup": ["virt-manager", "--connect", "qemu:///system"]},
+        ), patch.object(desktop, "choose", return_value="Cycle asus power profile") as choose, \
+                patch.object(desktop, "run") as command:
+            desktop.settings()
+            command.assert_called_once_with("asusctl", "profile", "next")
+            self.assertIn("Windows VM setup", choose.call_args.args[1])
+            self.assertNotIn("Windows Light", choose.call_args.args[1])
+            self.assertNotIn("Cycle power profile (F9)", choose.call_args.args[1])
+
+    def test_asus_gpu_reports_amd_despite_legacy_collector_state(self):
+        with tempfile.TemporaryDirectory() as root, self.settings_file(root, integratedGpuName="AMD"):
+            data = {"updated_at": 100, "state": "intel", "detail": "Integrated GPU"}
+            result = desktop.gpu_status(data, now=110)
+        self.assertEqual(result["text"], "AMD")
+        self.assertEqual(result["class"], "integrated")
+
+    def test_precision_adapter_can_retain_existing_actions(self):
+        with tempfile.TemporaryDirectory() as root, self.settings_file(
+            root, integratedGpuName="Intel", powerProfileCommand=["precision-profile-next"],
+            powerProfileLabel="Precision power profile", chargingEnabled=True,
+            settingsActions={"Windows Light": ["precision-windows", "light"]},
+        ), patch.object(desktop, "choose", return_value="Windows Light"), \
+                patch.object(desktop, "run") as command:
+            desktop.settings()
+            command.assert_called_once_with("precision-windows", "light")
+            result = desktop.gpu_status({"updated_at": 100, "state": "intel"}, now=110)
+        self.assertEqual(result["text"], "Intel")
+
+    def test_unconfigured_profile_action_does_not_run_hardware_commands(self):
+        with patch.object(desktop, "notify"), patch.object(desktop, "run") as command:
+            desktop.profile()
+        command.assert_not_called()
+
+    def test_invalid_host_command_is_rejected_before_execution(self):
+        with tempfile.TemporaryDirectory() as root, self.settings_file(root, powerProfileCommand="asusctl profile next"), \
+                patch.object(desktop, "run") as command:
+            with self.assertRaisesRegex(ValueError, "argument lists"):
+                desktop.profile()
+        command.assert_not_called()
 
 
 class BacklightTests(unittest.TestCase):

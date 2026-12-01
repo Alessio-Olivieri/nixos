@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Small, session-scoped controls for the additive Precision Niri trial."""
+"""Shared session controls with explicit per-host hardware actions."""
 from __future__ import annotations
 
 import fcntl
@@ -15,6 +15,37 @@ import time
 TRIAL_CONFIG = Path.home() / ".config/unified-theme/niri"
 BACKLIGHT_ROOT = Path("/sys/class/backlight")
 
+
+
+def desktop_settings():
+    """Read the immutable host adapter supplied by the Nix launcher."""
+    data = {
+        "integratedGpuName": "Integrated", "powerProfileCommand": [],
+        "powerProfileLabel": "Power profile", "settingsActions": {},
+        "chargingEnabled": False,
+    }
+    path = os.environ.get("NIRI_DESKTOP_SETTINGS")
+    if path:
+        supplied = json.loads(Path(path).read_text())
+        if not isinstance(supplied, dict):
+            raise ValueError("Invalid Niri host settings")
+        data.update(supplied)
+    for name in ("integratedGpuName", "powerProfileLabel"):
+        if not isinstance(data[name], str):
+            raise ValueError(f"Invalid Niri host setting: {name}")
+    commands = [data["powerProfileCommand"]]
+    if not isinstance(data["settingsActions"], dict):
+        raise ValueError("Invalid Niri host actions")
+    for label, command in data["settingsActions"].items():
+        if not isinstance(label, str) or not command:
+            raise ValueError("Invalid Niri host action")
+        commands.append(command)
+    if any(not isinstance(command, list) or any(not isinstance(arg, str) or not arg for arg in command)
+           for command in commands):
+        raise ValueError("Niri host commands must be argument lists")
+    if type(data["chargingEnabled"]) is not bool:
+        raise ValueError("Invalid Niri charging setting")
+    return data
 
 def run(*args, **kwargs):
     return subprocess.run(args, check=True, **kwargs)
@@ -196,7 +227,7 @@ def gpu_status(data, now=None):
     if now - float(data.get("updated_at", 0)) > max(20, 3 * float(data.get("interval", 5))):
         return {"text": "GPU ?", "class": "stale", "tooltip": "GPU status is stale; check gpu-indicator.service."}
     state = data.get("state", "unknown")
-    label = {"intel": "Intel", "nvidia": "NVIDIA", "passthrough": "VM GPU"}.get(state, "GPU ?")
+    label = {"intel": desktop_settings()["integratedGpuName"], "nvidia": "NVIDIA", "passthrough": "VM GPU"}.get(state, "GPU ?")
     css = "integrated" if state == "intel" else state if state in {"nvidia", "passthrough"} else "unknown"
     apps = [html.escape(str(app.get("name", "Unknown"))) for app in data.get("applications", [])]
     detail = html.escape(str(data.get("detail", "GPU status unavailable.")))
@@ -212,16 +243,36 @@ def gpu():
     print(json.dumps(status))
 
 
+def profile_value():
+    try:
+        return Path("/sys/firmware/acpi/platform_profile").read_text().strip()
+    except OSError:
+        return ""
+
+
+def profile_status():
+    current = profile_value()
+    print(json.dumps({
+        "text": current or "Unavailable",
+        "tooltip": desktop_settings()["powerProfileLabel"] + " · click to cycle",
+    }))
+
+
+def profile():
+    args = desktop_settings()["powerProfileCommand"]
+    if not args:
+        notify("Power profile", "This host has no desktop profile control configured.")
+        return
+    run(*args)
+
+
 def profile_watch():
-    path = Path("/sys/firmware/acpi/platform_profile")
+    title = desktop_settings()["powerProfileLabel"]
     last = None
     while True:
-        try:
-            current = path.read_text().strip()
-        except OSError:
-            current = None
+        current = profile_value()
         if current and last and current != last:
-            notify("Precision power profile", current.capitalize())
+            notify(title, current.capitalize())
         last = current
         time.sleep(2)
 
@@ -242,14 +293,17 @@ def settings():
         "Night Light": ["niri-replacements", "night-light"],
         "Sound and microphones": ["pavucontrol"],
         "Headset controls": ["niri-replacements", "headset"],
-        "Battery charging limits": ["niri-replacements", "charging"],
         "Displays (this session)": ["wdisplays"],
-        "Cycle power profile (F9)": ["precision-profile-next"],
-        "Windows Light": ["precision-windows", "light"],
         "Files": ["nautilus"],
         "System monitor": ["missioncenter"],
         "Power and session": None,
     }
+    host = desktop_settings()
+    if host["chargingEnabled"]:
+        actions["Battery charging limits"] = ["niri-replacements", "charging"]
+    if host["powerProfileCommand"]:
+        actions["Cycle " + host["powerProfileLabel"].lower()] = host["powerProfileCommand"]
+    actions.update(host["settingsActions"])
     selection = choose("Niri desktop", list(actions))
     if selection == "Bluetooth":
         bluetooth()
@@ -266,6 +320,7 @@ def main():
         "settings": settings, "launcher": launcher, "power": power, "lock": lock,
         "hibernate": hibernate, "dim": dim, "restore-brightness": restore_brightness,
         "idle-hibernate": idle_hibernate, "gpu": gpu, "profile-watch": profile_watch,
+        "profile": profile, "profile-status": profile_status,
         "bluetooth": bluetooth,
     }
     if command not in dispatch:
@@ -275,7 +330,7 @@ def main():
     # ExecStopPost restores our saved level after Niri has exited. It does not
     # start a desktop service and never overwrites a subsequently changed level.
     if command != "restore-brightness" and ("niri" not in desktops or not os.environ.get("NIRI_SOCKET")):
-        print("niri-trial-desktop: run this command inside the Niri trial session.", file=sys.stderr)
+        print("niri-trial-desktop: run this command inside the Niri session.", file=sys.stderr)
         return 1
     try:
         dispatch[command]()

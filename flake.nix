@@ -54,6 +54,26 @@
     in
     {
       checks.${system} = {
+        niri-asus = import ./modules/desktop/niri/check.nix {
+          configuration = self.nixosConfigurations.asus-fa608up;
+          inherit pkgs;
+          lib = nixpkgs.lib;
+        };
+        niri-precision = import ./modules/desktop/niri/check.nix {
+          configuration = self.nixosConfigurations.precision;
+          inherit pkgs;
+          lib = nixpkgs.lib;
+        };
+        niri-msi = import ./modules/desktop/niri/check.nix {
+          configuration = self.nixosConfigurations.msi-laptop;
+          inherit pkgs;
+          lib = nixpkgs.lib;
+        };
+        niri-vivobook = import ./modules/desktop/niri/check.nix {
+          configuration = self.nixosConfigurations.nixos;
+          inherit pkgs;
+          lib = nixpkgs.lib;
+        };
         asus-fa608up = import ./hosts/asus-fa608up/check.nix {
           configuration = self.nixosConfigurations.asus-fa608up;
           inherit pkgs;
@@ -170,6 +190,7 @@
             ./hardware-vivobook.nix
             ./modules/wps-fonts.nix
             ./vivobook-battery-optimizations.nix
+            ./hosts/nixos/niri.nix
 
             home-manager.nixosModules.home-manager
             {
@@ -199,6 +220,7 @@
             ./hardware-msi.nix
             ./modules/wps-fonts.nix
             ./msi-specific.nix
+            ./hosts/msi-laptop/niri.nix
 
             home-manager.nixosModules.home-manager
             {

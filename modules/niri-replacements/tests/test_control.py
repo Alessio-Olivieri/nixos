@@ -15,6 +15,12 @@ spec.loader.exec_module(control)
 
 
 class NiriReplacementTests(unittest.TestCase):
+    def setUp(self):
+        # Existing battery tests exercise the explicitly opted-in Dell adapter.
+        env = patch.dict(os.environ, {"NIRI_CHARGING_BACKEND": "dell"})
+        env.start()
+        self.addCleanup(env.stop)
+
     def test_gnome_cannot_invoke_niri_workflow(self):
         with patch.dict(os.environ, {"XDG_CURRENT_DESKTOP": "GNOME", "NIRI_SOCKET": "/stale"}, clear=True):
             with self.assertRaisesRegex(RuntimeError, "Niri session"):
@@ -150,6 +156,39 @@ class NiriReplacementTests(unittest.TestCase):
         with patch.object(control, "headset_devices", return_value=[]), patch.object(control, "command") as run:
             with self.assertRaisesRegex(RuntimeError, "changed"):
                 control.headset_set("0x1234:0x5678", "CAP_SIDETONE", "--sidetone", "32")
+        run.assert_not_called()
+
+
+class HostChargingTests(unittest.TestCase):
+    def test_generic_host_never_probes_or_writes_dell_firmware(self):
+        with patch.dict(os.environ, {}, clear=True), patch.object(control, "notify"), \
+                patch.object(control, "present_battery") as battery, patch.object(control, "command") as run:
+            control.charging()
+        battery.assert_not_called()
+        run.assert_not_called()
+
+    def test_generic_menu_hides_battery_controls(self):
+        with patch.dict(os.environ, {}, clear=True), patch.object(control, "choose", return_value="Cancel") as choose:
+            control.menu()
+        self.assertNotIn("Battery charging", choose.call_args.args[1])
+
+    def test_asus_opens_rog_without_dell_probe_or_privilege_transition(self):
+        with patch.dict(os.environ, {"NIRI_CHARGING_BACKEND": "command", "NIRI_CHARGING_COMMAND": '["rog-open"]'}, clear=True), \
+                patch.object(control, "present_battery") as battery, patch.object(control, "command") as run:
+            control.charging()
+        battery.assert_not_called()
+        run.assert_called_once_with("rog-open", check=True)
+
+    def test_inherited_dell_binary_does_not_enable_dell_backend(self):
+        with patch.dict(os.environ, {"NIRI_SMBIOS_COMMAND": "/nix/store/test-libsmbios/sbin/smbios-battery-ctl"}, clear=True):
+            with self.assertRaisesRegex(RuntimeError, "not enabled"):
+                control.charge_command(Path("/sys/class/power_supply/BAT0"), 75, 80)
+
+    def test_invalid_host_command_never_runs_a_shell(self):
+        with patch.dict(os.environ, {"NIRI_CHARGING_BACKEND": "command", "NIRI_CHARGING_COMMAND": '"rog-open; anything"'}, clear=True), \
+                patch.object(control, "command") as run:
+            with self.assertRaisesRegex(RuntimeError, "not configured"):
+                control.charging()
         run.assert_not_called()
 
 

@@ -1,0 +1,2 @@
+// Shared default: let Niri detect each connected output and its preferred mode.
+// Put host-specific layouts in that host's configured Niri directory.

@@ -17,6 +17,7 @@ in {
     ./controls.nix
     ./face-enrollment.nix
     ./windows.nix
+    ./niri.nix
     ../../modules/precision-gpu-indicator/module.nix
     "${inputs.nixos-hardware}/common/cpu/amd"
     "${inputs.nixos-hardware}/common/gpu/amd"

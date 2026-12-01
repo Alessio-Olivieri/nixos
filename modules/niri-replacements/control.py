@@ -274,6 +274,8 @@ def charge_thresholds(path: Path) -> tuple[int, int] | None:
 
 
 def charge_command(path: Path, start: int, end: int) -> list[str]:
+    if os.environ.get("NIRI_CHARGING_BACKEND", "none") != "dell":
+        raise RuntimeError("Dell charging controls are not enabled on this host")
     if path.name not in {"BAT0", "BAT1"} or not (50 <= start <= 95 and start + 5 <= end <= 100):
         raise ValueError("Unsupported battery or invalid charging interval")
     helper = "/run/current-system/sw/bin/batteryhealthchargingctl"
@@ -288,6 +290,16 @@ def charge_command(path: Path, start: int, end: int) -> list[str]:
 
 
 def charging() -> None:
+    backend = os.environ.get("NIRI_CHARGING_BACKEND", "none")
+    if backend == "command":
+        args = json.loads(os.environ.get("NIRI_CHARGING_COMMAND", "[]"))
+        if not isinstance(args, list) or not args or any(not isinstance(arg, str) or not arg for arg in args):
+            raise RuntimeError("The host charging application is not configured")
+        command(*args, check=True)
+        return
+    if backend != "dell":
+        notify("Battery charging", "Use this host's configured power management tools.")
+        return
     battery = present_battery()
     if battery is None:
         notify("Battery charging", "No battery is installed. Charging controls are unavailable.")
@@ -309,6 +321,8 @@ def charging() -> None:
 
 
 def verify_charge(battery: Path, start: int, end: int, helper: str) -> None:
+    if os.environ.get("NIRI_CHARGING_BACKEND", "none") != "dell":
+        raise RuntimeError("Dell charging controls are not enabled on this host")
     # Dell's existing extension also waits for firmware/sysfs readback to catch up.
     for attempt in range(4):
         actual = charge_thresholds(battery)
@@ -330,8 +344,10 @@ def verify_charge(battery: Path, start: int, end: int, helper: str) -> None:
 def menu() -> None:
     actions = {"Bluetooth": bluetooth, "Phone connection": kdeconnect,
                "Toggle light / dark theme": lambda: theme("toggle"), "Night Light": night_light,
-               "Headset controls": headset, "Battery charging": charging,
+               "Headset controls": headset,
                "Clipboard history": clipboard, "QR from clipboard": qr_encode, "Scan QR": qr_scan}
+    if os.environ.get("NIRI_CHARGING_BACKEND", "none") in {"dell", "command"}:
+        actions["Battery charging"] = charging
     selected = choose("Appearance and devices", [*actions, "Cancel"])
     if selected in actions:
         actions[selected]()
