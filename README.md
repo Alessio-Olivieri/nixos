@@ -1,5 +1,23 @@
 # Laptop NixOS configurations
 
+## Shared Niri desktop
+
+Niri and the unified Catppuccin application themes are enabled on all four daily
+hosts: `precision`, `asus-fa608up`, `msi-laptop`, and `nixos` (VivoBook).
+GNOME/PaperWM remains available in GDM. Host adapters retain each machine's
+graphics, keyboard, power controls and Windows configuration.
+
+For ASUS, after pulling the committed source:
+
+```sh
+sudo nixos-rebuild switch --flake .#asus-fa608up --no-write-lock-file
+```
+
+Log out fully and choose **Niri** at the login screen once. See the
+[shared Niri guide](docs/unified-desktop/NIRI.md) for controls, source paths,
+validation and fallback. ASUS Niri uses password unlock; its existing login/sudo
+Howdy configuration is preserved. Precision keeps its existing face broker.
+
 ## Dell Precision 7560
 
 **`#precision` now includes the working isolated EGL worker by default.**

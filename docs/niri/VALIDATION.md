@@ -129,7 +129,7 @@ activating a generation:
 ```sh
 cd /etc/nixos
 python3 -B -m unittest discover -s modules/precision-windows/tests -p 'test_*.py'
-python3 -B -m unittest discover -s modules/precision-niri/desktop -p 'test_*.py'
+python3 -B -m unittest discover -s modules/desktop/niri/desktop -p 'test_*.py'
 nix build --no-link --no-write-lock-file \
   'path:/etc/nixos#nixosConfigurations.precision.config.system.build.precisionNiriCheck'
 nix build --no-link --no-write-lock-file \

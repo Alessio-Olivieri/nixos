@@ -13,7 +13,8 @@
 | Responsibility | Source |
 |---|---|
 | Default worker desktop, previous desktop and historical trials | [Flake targets](../flake.nix) · [shared worker module](../maintenance/egl-worker-host.nix) · [patched Niri package](../maintenance/egl-worker-niri.nix) |
-| LG mode and display configuration | [Niri desktop config](../modules/precision-niri/desktop/config.kdl) · [Home Manager wiring](../modules/precision-niri/home.nix) |
+| Shared Niri desktop and ASUS rollout | [Shared Niri guide](unified-desktop/NIRI.md) · [Home Manager wiring](../modules/desktop/niri/home.nix) |
+| Precision LG mode and Intel renderer | [Precision desktop fragment](../modules/precision-niri/desktop/config.kdl) |
 | Intel composition, RTX-local scanout and fences | [Niri integration](../maintenance/egl-worker-niri.patch) · [Smithay integration](../maintenance/egl-worker-smithay.patch) |
 | Worker protocol and lifetime | [Parent bridge](../maintenance/egl-worker-bridge.rs) · [worker ABI and tests](../maintenance/egl-output-worker/README.md) |
 | EGL vendor selection and Linux offload | [Desktop GPU policy](../modules/precision-desktop-gpu.nix) |

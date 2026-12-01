@@ -1,5 +1,8 @@
 # Unified Catppuccin desktop — Firefox only
 
+Niri is now shared across all four daily hosts. See [the shared Niri guide](NIRI.md)
+for ASUS rollout, host-specific settings, shortcuts and recovery.
+
 The Firefox-only follow-up removes the extra browser, its package input, profile-provisioning and migration tools, tab-review timer and desktop integration. Firefox is again the default browser. Its original expand-on-hover sidebar, extensions, close warnings and existing userChrome rules are retained, together with the unified Latte/Mocha Lavender palette, Intel-only Precision launcher and native messaging registration.
 
 The shared theme controller, terminal and application palettes, VS Code/VSCodium collision fix, MSI pinned hardware input and all eight host outputs remain. `precision` still uses the EGL worker by default; `precision-base` remains the explicit recovery desktop. Local layout/scroll/strut edits are not part of this follow-up.
